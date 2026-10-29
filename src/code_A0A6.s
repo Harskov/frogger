@@ -1,0 +1,10 @@
+; @reference func_A0A6
+; @reference func_A170
+; @reference func_A22D
+; @reference func_A371
+; @reference func_A3C5
+; @reference func_A3CF
+; @reference func_A41A
+; @reference func_A5DD
+; @reference func_A62A
+; @reference func_A62D

@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "original": "Frogger (USA).a52",
+  "base": 40960,
+  "size": 8192,
+  "assembler": "a52asm-1",
+  "note": "the image's regions in address order (inventory.py); the build composes them, and a rename rewrites the names (the pack's renamed hook)",
+  "regions": [
+    {
+      "kind": "code",
+      "unit": "code_A000",
+      "file": "src/code_A000.s",
+      "start": 40960,
+      "end": 41062,
+      "functions": [
+        {
+          "name": "func_A000",
+          "addr": 40960,
+          "size": 102
+        }
+      ]
+    },
+    {
+      "kind": "data",
+      "name": "D_A066",
+      "start": 41062,
+      "end": 41126,
+      "block": "bytes",
+      "file": "src/data/D_A066.s"
+    },
+    {
+      "kind": "code",
+      "unit": "code_A0A6",
+      "file": "src/code_A0A6.s",
+      "start": 41126,
+      "end": 42560,
+      "functions": [
+        {
+          "name": "func_A0A6",
+          "addr": 41126,
+          "size": 202
+        },
+        {
+          "name": "func_A170",
+          "addr": 41328,
+          "size": 189
+        },
+        {
+          "name": "func_A22D",
+          "addr": 41517,
+          "size": 324
+        },
+        {
+          "name": "func_A371",
+          "addr": 41841,
+          "size": 84
+        },
+        {
+          "name": "func_A3C5",
+          "addr": 41925,
+          "size": 10
+        },
+        {
+          "name": "func_A3CF",
+          "addr": 41935,
+          "size": 75
+        },
+        {
+          "name": "func_A41A",
+          "addr": 42010,
+          "size": 451
+        },
+        {
+          "name": "func_A5DD",
+          "addr": 42461,
+          "size": 77
+        },
+        {
+          "name": "func_A62A",
+          "addr": 42538,
+          "size": 3
+        },
+        {
+          "name": "func_A62D",
+          "addr": 42541,
+          "size": 19
+        }
+      ]
+    },
+    {
+      "kind": "data",
+      "name": "D_A640",
+      "start": 42560,
+      "end": 46540,
+      "block": "bytes",
+      "file": "src/data/D_A640.s"
+    },
+    {
+      "kind": "code",
+      "unit": "code_B5CC",
+      "file": "src/code_B5CC.s",
+      "start": 46540,
+      "end": 46633,
+      "functions": [
+        {
+          "name": "func_B5CC",
+          "addr": 46540,
+          "size": 39
+        },
+        {
+          "name": "func_B5F3",
+          "addr": 46579,
+          "size": 39
+        },
+        {
+          "name": "func_B61A",
+          "addr": 46618,
+          "size": 15
+        }
+      ]
+    },
+    {
+      "kind": "data",
+      "name": "D_B629",
+      "start": 46633,
+      "end": 46748,
+      "block": "bytes",
+      "file": "src/data/D_B629.s"
+    },
+    {
+      "kind": "code",
+      "unit": "code_B69C",
+      "file": "src/code_B69C.s",
+      "start": 46748,
+      "end": 46788,
+      "functions": [
+        {
+          "name": "func_B69C",
+          "addr": 46748,
+          "size": 19
+        },
+        {
+          "name": "func_B6AF",
+          "addr": 46767,
+          "size": 21
+        }
+      ]
+    },
+    {
+      "kind": "data",
+      "name": "D_B6C4",
+      "start": 46788,
+      "end": 46812,
+      "block": "bytes",
+      "file": "src/data/D_B6C4.s"
+    },
+    {
+      "kind": "code",
+      "unit": "code_B6DC",
+      "file": "src/code_B6DC.s",
+      "start": 46812,
+      "end": 46829,
+      "functions": [
+        {
+          "name": "func_B6DC",
+          "addr": 46812,
+          "size": 17
+        }
+      ]
+    },
+    {
+      "kind": "data",
+      "name": "D_B6ED",
+      "start": 46829,
+      "end": 49149,
+      "block": "bytes",
+      "file": "src/data/D_B6ED.s"
+    },
+    {
+      "kind": "data",
+      "name": "D_BFFD",
+      "start": 49149,
+      "end": 49152,
+      "block": "header",
+      "file": "src/data/D_BFFD.s"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Code map
+
+The cartridge image, $A000-$BFFF, in address order: each code unit's functions and each data block.
+A function starts at the start vector, a JSR target, an interrupt vector the code sets, an added entry or another
+function's branch target; a data block is bytes no path of the trace reached.
+
+| Address | Name | Kind | Size (bytes) | File |
+|---|---|---|---|---|
+| $A000 | func_A000 | function | 102 | src/code_A000.s |
+| $A066 | D_A066 | data (bytes) | 64 | — |
+| $A0A6 | func_A0A6 | function | 202 | src/code_A0A6.s |
+| $A170 | func_A170 | function | 189 | src/code_A0A6.s |
+| $A22D | func_A22D | function | 324 | src/code_A0A6.s |
+| $A371 | func_A371 | function | 84 | src/code_A0A6.s |
+| $A3C5 | func_A3C5 | function | 10 | src/code_A0A6.s |
+| $A3CF | func_A3CF | function | 75 | src/code_A0A6.s |
+| $A41A | func_A41A | function | 451 | src/code_A0A6.s |
+| $A5DD | func_A5DD | function | 77 | src/code_A0A6.s |
+| $A62A | func_A62A | function | 3 | src/code_A0A6.s |
+| $A62D | func_A62D | function | 19 | src/code_A0A6.s |
+| $A640 | D_A640 | data (bytes) | 3980 | — |
+| $B5CC | func_B5CC | function | 39 | src/code_B5CC.s |
+| $B5F3 | func_B5F3 | function | 39 | src/code_B5CC.s |
+| $B61A | func_B61A | function | 15 | src/code_B5CC.s |
+| $B629 | D_B629 | data (bytes) | 115 | — |
+| $B69C | func_B69C | function | 19 | src/code_B69C.s |
+| $B6AF | func_B6AF | function | 21 | src/code_B69C.s |
+| $B6C4 | D_B6C4 | data (bytes) | 24 | — |
+| $B6DC | func_B6DC | function | 17 | src/code_B6DC.s |
+| $B6ED | D_B6ED | data (bytes) | 2320 | — |
+| $BFFD | D_BFFD | data (header) | 3 | — |
