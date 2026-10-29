@@ -1,0 +1,25 @@
+name	label	purpose	evidence
+func_A000	platform		the cartridge's start vector (GOCART, $BFFE) points at it
+func_A0A6	platform		it stores to the display register GRACTL at $A12D
+func_A170	platform		it stores to the display register NMIEN at $A226
+func_A22D	core		called from func_A0A6; it touches no audio or display register
+func_A371	core		called from func_A170, func_A22D, func_ABA1; it touches no audio or display register
+func_A3C5	core		called from func_A22D; it touches no audio or display register
+func_A3CF	audio		it stores to POKEY's AUDC1 at $A3F0
+func_A41A	core		called from func_A0A6, func_A170; it touches no audio or display register
+func_A5DD	core		called from func_A41A; it touches no audio or display register
+func_A62A	core		called from func_A41A; it touches no audio or display register
+func_A62D	core		called from func_A5DD; it touches no audio or display register
+func_B5CC	core		called from func_A22D, func_ABA1; it touches no audio or display register
+func_B5F3	core		called from func_A22D, func_ABA1, func_B61A; it touches no audio or display register
+func_B61A	core		called from func_A0A6, func_A640; it touches no audio or display register
+func_B69C	core		called from func_A22D, func_A640; it touches no audio or display register
+func_B6AF	core		called from func_A170; it touches no audio or display register
+func_B6DC	core		called from func_A170, func_A371, func_ABA1; it touches no audio or display register
+func_A6DD	platform		its address is stored to the interrupt vector VDSLST
+func_A77C	core		called from func_A6DD; it touches no audio or display register
+func_ABA1	platform		its address is copied to the interrupt vector VVBLKD ($0204) by func_A000's copy table D_A066, entry 6 (config/atari5200-ca65/entries.json); it also stores to POKEY's AUDC4 at $B305
+func_B5A7	core		called from func_ABA1; it touches no audio or display register
+func_B629	core		called from func_ABA1; it touches no audio or display register
+func_B659	core		called from func_ABA1; it touches no audio or display register
+func_A640	platform		its address is copied to the interrupt vector VKYBDI ($0208) by func_A000's copy table D_A066, entry 6 (config/atari5200-ca65/entries.json)
