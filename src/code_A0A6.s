@@ -8,3 +8,5 @@
 ; @reference func_A5DD
 ; @reference func_A62A
 ; @reference func_A62D
+; @reference func_A640
+; @reference func_A6DD

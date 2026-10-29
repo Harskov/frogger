@@ -1,0 +1,9 @@
+; @reference func_ABA1
+; @reference func_B5A7
+; @reference func_B5CC
+; @reference func_B5F3
+; @reference func_B61A
+; @reference func_B629
+; @reference func_B659
+; @reference func_B69C
+; @reference func_B6AF

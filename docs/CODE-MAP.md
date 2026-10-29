@@ -18,13 +18,20 @@ function's branch target; a data block is bytes no path of the trace reached.
 | $A5DD | func_A5DD | function | 77 | src/code_A0A6.s |
 | $A62A | func_A62A | function | 3 | src/code_A0A6.s |
 | $A62D | func_A62D | function | 19 | src/code_A0A6.s |
-| $A640 | D_A640 | data (bytes) | 3980 | — |
-| $B5CC | func_B5CC | function | 39 | src/code_B5CC.s |
-| $B5F3 | func_B5F3 | function | 39 | src/code_B5CC.s |
-| $B61A | func_B61A | function | 15 | src/code_B5CC.s |
-| $B629 | D_B629 | data (bytes) | 115 | — |
-| $B69C | func_B69C | function | 19 | src/code_B69C.s |
-| $B6AF | func_B6AF | function | 21 | src/code_B69C.s |
+| $A640 | func_A640 | function | 157 | src/code_A0A6.s |
+| $A6DD | func_A6DD | function | 48 | src/code_A0A6.s |
+| $A70D | D_A70D | data (bytes) | 111 | — |
+| $A77C | func_A77C | function | 5 | src/code_A77C.s |
+| $A781 | D_A781 | data (bytes) | 1056 | — |
+| $ABA1 | func_ABA1 | function | 2566 | src/code_ABA1.s |
+| $B5A7 | func_B5A7 | function | 37 | src/code_ABA1.s |
+| $B5CC | func_B5CC | function | 39 | src/code_ABA1.s |
+| $B5F3 | func_B5F3 | function | 39 | src/code_ABA1.s |
+| $B61A | func_B61A | function | 15 | src/code_ABA1.s |
+| $B629 | func_B629 | function | 48 | src/code_ABA1.s |
+| $B659 | func_B659 | function | 67 | src/code_ABA1.s |
+| $B69C | func_B69C | function | 19 | src/code_ABA1.s |
+| $B6AF | func_B6AF | function | 21 | src/code_ABA1.s |
 | $B6C4 | D_B6C4 | data (bytes) | 24 | — |
 | $B6DC | func_B6DC | function | 17 | src/code_B6DC.s |
 | $B6ED | D_B6ED | data (bytes) | 2320 | — |

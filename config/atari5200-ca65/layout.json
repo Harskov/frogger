@@ -33,7 +33,7 @@
       "unit": "code_A0A6",
       "file": "src/code_A0A6.s",
       "start": 41126,
-      "end": 42560,
+      "end": 42765,
       "functions": [
         {
           "name": "func_A0A6",
@@ -84,24 +84,66 @@
           "name": "func_A62D",
           "addr": 42541,
           "size": 19
+        },
+        {
+          "name": "func_A640",
+          "addr": 42560,
+          "size": 157
+        },
+        {
+          "name": "func_A6DD",
+          "addr": 42717,
+          "size": 48
         }
       ]
     },
     {
       "kind": "data",
-      "name": "D_A640",
-      "start": 42560,
-      "end": 46540,
+      "name": "D_A70D",
+      "start": 42765,
+      "end": 42876,
       "block": "bytes",
-      "file": "src/data/D_A640.s"
+      "file": "src/data/D_A70D.s"
     },
     {
       "kind": "code",
-      "unit": "code_B5CC",
-      "file": "src/code_B5CC.s",
-      "start": 46540,
-      "end": 46633,
+      "unit": "code_A77C",
+      "file": "src/code_A77C.s",
+      "start": 42876,
+      "end": 42881,
       "functions": [
+        {
+          "name": "func_A77C",
+          "addr": 42876,
+          "size": 5
+        }
+      ]
+    },
+    {
+      "kind": "data",
+      "name": "D_A781",
+      "start": 42881,
+      "end": 43937,
+      "block": "bytes",
+      "file": "src/data/D_A781.s"
+    },
+    {
+      "kind": "code",
+      "unit": "code_ABA1",
+      "file": "src/code_ABA1.s",
+      "start": 43937,
+      "end": 46788,
+      "functions": [
+        {
+          "name": "func_ABA1",
+          "addr": 43937,
+          "size": 2566
+        },
+        {
+          "name": "func_B5A7",
+          "addr": 46503,
+          "size": 37
+        },
         {
           "name": "func_B5CC",
           "addr": 46540,
@@ -116,24 +158,17 @@
           "name": "func_B61A",
           "addr": 46618,
           "size": 15
-        }
-      ]
-    },
-    {
-      "kind": "data",
-      "name": "D_B629",
-      "start": 46633,
-      "end": 46748,
-      "block": "bytes",
-      "file": "src/data/D_B629.s"
-    },
-    {
-      "kind": "code",
-      "unit": "code_B69C",
-      "file": "src/code_B69C.s",
-      "start": 46748,
-      "end": 46788,
-      "functions": [
+        },
+        {
+          "name": "func_B629",
+          "addr": 46633,
+          "size": 48
+        },
+        {
+          "name": "func_B659",
+          "addr": 46681,
+          "size": 67
+        },
         {
           "name": "func_B69C",
           "addr": 46748,

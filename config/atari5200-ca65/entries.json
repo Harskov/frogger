@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "note": "addresses the trace cannot reach, each with the evidence that makes it code (inventory.py --add-entry)",
+  "entries": [
+    {
+      "addr": "0xA640",
+      "why": "the VKYBDI (keypad immediate) vector: func_A000 runs the copy table D_A066 (source, destination and length words; each entry copies length+1 bytes); entry 6 copies 10 bytes from $BBE3 to $0200, VIMIRQ..VKYBDI; the word at $BBEB lands in $0208",
+      "at": "2026-10-29T20:30:31Z"
+    },
+    {
+      "addr": "0xA6DD",
+      "why": "the VDSLST (display list interrupt) vector: func_A000 runs the copy table D_A066 (source, destination and length words; each entry copies length+1 bytes); entry 6 copies 10 bytes from $BBE3 to $0200, VIMIRQ..VKYBDI; the word at $BBE9 lands in $0206",
+      "at": "2026-10-29T20:30:31Z"
+    },
+    {
+      "addr": "0xABA1",
+      "why": "the VVBLKD (deferred vertical blank) vector: func_A000 runs the copy table D_A066 (source, destination and length words; each entry copies length+1 bytes); entry 6 copies 10 bytes from $BBE3 to $0200, VIMIRQ..VKYBDI; the word at $BBE7 lands in $0204",
+      "at": "2026-10-29T20:30:31Z"
+    }
+  ]
+}
