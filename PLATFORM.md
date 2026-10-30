@@ -51,4 +51,6 @@ emulator provides these.
 
 | Vector | Handler |
 |---|---|
+| VVBLKD | func_ABA1 |
 | VDSLST | func_A6DD |
+| VKYBDI | func_A640 |
