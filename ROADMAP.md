@@ -5,11 +5,11 @@ The project serves four purposes — preservation, recompilation, porting and le
 | # | Milestone | Status | Exit judged on |
 |---|---|---|---|
 | M1 | Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
-| M2 | Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
-| M3 | Platform boundary | current | 5/6 platform functions matched; PLATFORM.md present |
+| M2 | Identified | current | name pass closed: True; unlabelled game functions: 15; review pending: 0 |
+| M3 | Platform boundary | later | 5/6 platform functions matched; PLATFORM.md present |
 | M4 | Core | done | 17/17 core functions matched; FORMATS.md present |
-| M5 | Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
-| M6 | Complete | later | 23/24 game functions matched; check ok=True |
+| M5 | Gameplay | later | 0/0 gameplay functions matched (no function carries the label; the labels are not all written yet) |
+| M6 | Complete | later | 23/39 game functions matched; check ok=True |
 | M7 | Documented | done | docs.py check ok=True (2026-10-29T20:37:30Z) |
 | M8 | Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 | Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 23; named types with two layouts: 0 |

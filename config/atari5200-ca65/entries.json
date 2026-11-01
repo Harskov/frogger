@@ -13,6 +13,72 @@
       "at": "2026-10-29T20:30:31Z"
     },
     {
+      "addr": "0xA70D",
+      "why": "the next VDSLST (display list interrupt) handler after func_A6DD: func_A6DD stores #$0D to VDSLST ($0206) at $A6E0, then lda #$A7 at $A709 and bne $A77C at $A70B, where func_A77C stores A to VDSLST+1 ($0207): the vector becomes $A70D",
+      "at": "2026-11-01T09:25:55Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xA73C",
+      "why": "the next VDSLST (display list interrupt) handler after $A70D: the code at $A70D stores #$3C to VDSLST ($0206) at $A710, then lda #$A7 at $A738 and bne $A77C at $A73A, where func_A77C stores A to VDSLST+1 ($0207): the vector becomes $A73C",
+      "at": "2026-11-01T09:26:03Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xA781",
+      "why": "the next VDSLST (display list interrupt) handler after $A73C: the code at $A73C stores #$81 to VDSLST ($0206) at $A73F, then lda #$A7 at $A77A and falls into func_A77C, which stores A to VDSLST+1 ($0207) at $A77C: the vector becomes $A781",
+      "at": "2026-11-01T09:26:03Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xA7A5",
+      "why": "the next VDSLST (display list interrupt) handler after $A781: the code at $A781 stores #$A5 to VDSLST ($0206) at $A784, then lda #$A7 at $A7A1 and bne $A77C at $A7A3, where func_A77C stores A to VDSLST+1 ($0207): the vector becomes $A7A5",
+      "at": "2026-11-01T09:26:11Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xA7D2",
+      "why": "the next VDSLST (display list interrupt) handler after $A7A5: the code at $A7A5 stores #$D2 to VDSLST ($0206) at $A7A8, then lda #$A7 at $A7CE and bne $A77C at $A7D0, where func_A77C stores A to VDSLST+1 ($0207): the vector becomes $A7D2",
+      "at": "2026-11-01T09:26:11Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xA814",
+      "why": "the next VDSLST (display list interrupt) handler after $A7D2: the code at $A7D2 stores #$14 to VDSLST ($0206) at $A7D5, then lda #$A8 at $A810 and bne $A7D0 at $A812, whose bne $A77C reaches func_A77C, which stores A to VDSLST+1 ($0207): the vector becomes $A814",
+      "at": "2026-11-01T09:26:11Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xAA15",
+      "why": "the next VDSLST (display list interrupt) handler after func_A9F1: func_A9F1 stores #$15 to VDSLST ($0206) at $A9F4, then lda #$AA at $AA11 and bne $AA37 at $AA13, where func_AA37 stores A to VDSLST+1 ($0207): the vector becomes $AA15",
+      "at": "2026-11-01T09:26:31Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xAA3C",
+      "why": "the next VDSLST (display list interrupt) handler after $AA15: the code at $AA15 stores #$3C to VDSLST ($0206) at $AA18, then lda #$AA at $AA35 and falls into func_AA37, which stores A to VDSLST+1 ($0207) at $AA37: the vector becomes $AA3C",
+      "at": "2026-11-01T09:26:31Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xAA60",
+      "why": "the next VDSLST (display list interrupt) handler after $AA3C: the code at $AA3C stores #$60 to VDSLST ($0206) at $AA3F, then lda #$AA at $AA5C and bne $AA37 at $AA5E, where func_AA37 stores A to VDSLST+1 ($0207): the vector becomes $AA60",
+      "at": "2026-11-01T09:26:31Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xAA84",
+      "why": "the next VDSLST (display list interrupt) handler after $AA60: the code at $AA60 stores #$84 to VDSLST ($0206) at $AA63, then lda #$AA at $AA80 and bne $AA37 at $AA82, where func_AA37 stores A to VDSLST+1 ($0207): the vector becomes $AA84",
+      "at": "2026-11-01T09:26:41Z",
+      "vector": "VDSLST"
+    },
+    {
+      "addr": "0xAA9D",
+      "why": "the next VDSLST (display list interrupt) handler after $AA84: the code at $AA84 stores #$9D to VDSLST ($0206) at $AA96, then lda #$AA at $AA99 and bne $AA37 at $AA9B, where func_AA37 stores A to VDSLST+1 ($0207): the vector becomes $AA9D",
+      "at": "2026-11-01T09:26:41Z",
+      "vector": "VDSLST"
+    },
+    {
       "addr": "0xABA1",
       "why": "the VVBLKD (deferred vertical blank) vector: func_A000 runs the copy table D_A066 (source, destination and length words; each entry copies length+1 bytes); entry 6 copies 10 bytes from $BBE3 to $0200, VIMIRQ..VKYBDI; the word at $BBE7 lands in $0204",
       "at": "2026-10-29T20:30:31Z"

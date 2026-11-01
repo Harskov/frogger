@@ -10,16 +10,31 @@ func_A41A	code_A0A6	function	matched	core	called from func_A0A6, func_A170; it t
 func_A5DD	code_A0A6	function	matched	core	called from func_A41A; it touches no audio or display register
 func_A62A	code_A0A6	function	matched	core	called from func_A41A; it touches no audio or display register
 func_A62D	code_A0A6	function	matched	core	called from func_A5DD; it touches no audio or display register
-func_B5CC	code_ABA1	function	matched	core	called from func_A22D, func_ABA1; it touches no audio or display register
-func_B5F3	code_ABA1	function	matched	core	called from func_A22D, func_ABA1, func_B61A; it touches no audio or display register
-func_B61A	code_ABA1	function	matched	core	called from func_A0A6, func_A640; it touches no audio or display register
-func_B69C	code_ABA1	function	matched	core	called from func_A22D, func_A640; it touches no audio or display register
-func_B6AF	code_ABA1	function	matched	core	called from func_A170; it touches no audio or display register
+func_B5CC	code_A0A6	function	matched	core	called from func_A22D, func_ABA1; it touches no audio or display register
+func_B5F3	code_A0A6	function	matched	core	called from func_A22D, func_ABA1, func_B61A; it touches no audio or display register
+func_B61A	code_A0A6	function	matched	core	called from func_A0A6, func_A640; it touches no audio or display register
+func_B69C	code_A0A6	function	matched	core	called from func_A22D, func_A640; it touches no audio or display register
+func_B6AF	code_A0A6	function	matched	core	called from func_A170; it touches no audio or display register
 func_B6DC	code_B6DC	function	matched	core	called from func_A170, func_A371, func_ABA1; it touches no audio or display register
 func_A6DD	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_A77C	code_A77C	function	matched	core	called from func_A6DD; it touches no audio or display register
-func_ABA1	code_ABA1	function	asm	platform	its address is copied to the interrupt vector VVBLKD ($0204) by func_A000's copy table D_A066, entry 6 (config/atari5200-ca65/entries.json); it also stores to POKEY's AUDC4 at $B305
-func_B5A7	code_ABA1	function	matched	core	called from func_ABA1; it touches no audio or display register
-func_B629	code_ABA1	function	matched	core	called from func_ABA1; it touches no audio or display register
-func_B659	code_ABA1	function	matched	core	called from func_ABA1; it touches no audio or display register
+func_A77C	code_A0A6	function	matched	core	called from func_A6DD; it touches no audio or display register
+func_ABA1	code_A0A6	function	asm	platform	its address is copied to the interrupt vector VVBLKD ($0204) by func_A000's copy table D_A066, entry 6 (config/atari5200-ca65/entries.json); it also stores to POKEY's AUDC4 at $B305
+func_B5A7	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
+func_B629	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
+func_B659	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
 func_A640	code_A0A6	function	matched	platform	its address is copied to the interrupt vector VKYBDI ($0208) by func_A000's copy table D_A066, entry 6 (config/atari5200-ca65/entries.json)
+func_A70D	code_A0A6	function	asm		
+func_A73C	code_A0A6	function	asm		
+func_A781	code_A0A6	function	asm		
+func_A7A5	code_A0A6	function	asm		
+func_A7D0	code_A0A6	function	asm		
+func_A7D2	code_A0A6	function	asm		
+func_A814	code_A0A6	function	asm		
+func_A9F1	code_A0A6	function	asm		
+func_AA37	code_A0A6	function	asm		
+func_AA15	code_A0A6	function	asm		
+func_AA3C	code_A0A6	function	asm		
+func_AA60	code_A0A6	function	asm		
+func_AA84	code_A0A6	function	asm		
+func_AA9D	code_A0A6	function	asm		
+func_AB8E	code_A0A6	function	asm		

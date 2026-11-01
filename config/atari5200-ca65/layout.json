@@ -33,7 +33,7 @@
       "unit": "code_A0A6",
       "file": "src/code_A0A6.s",
       "start": 41126,
-      "end": 42765,
+      "end": 46788,
       "functions": [
         {
           "name": "func_A0A6",
@@ -94,46 +94,87 @@
           "name": "func_A6DD",
           "addr": 42717,
           "size": 48
-        }
-      ]
-    },
-    {
-      "kind": "data",
-      "name": "D_A70D",
-      "start": 42765,
-      "end": 42876,
-      "block": "bytes",
-      "file": "src/data/D_A70D.s"
-    },
-    {
-      "kind": "code",
-      "unit": "code_A77C",
-      "file": "src/code_A77C.s",
-      "start": 42876,
-      "end": 42881,
-      "functions": [
+        },
+        {
+          "name": "func_A70D",
+          "addr": 42765,
+          "size": 47
+        },
+        {
+          "name": "func_A73C",
+          "addr": 42812,
+          "size": 64
+        },
         {
           "name": "func_A77C",
           "addr": 42876,
           "size": 5
-        }
-      ]
-    },
-    {
-      "kind": "data",
-      "name": "D_A781",
-      "start": 42881,
-      "end": 43937,
-      "block": "bytes",
-      "file": "src/data/D_A781.s"
-    },
-    {
-      "kind": "code",
-      "unit": "code_ABA1",
-      "file": "src/code_ABA1.s",
-      "start": 43937,
-      "end": 46788,
-      "functions": [
+        },
+        {
+          "name": "func_A781",
+          "addr": 42881,
+          "size": 36
+        },
+        {
+          "name": "func_A7A5",
+          "addr": 42917,
+          "size": 43
+        },
+        {
+          "name": "func_A7D0",
+          "addr": 42960,
+          "size": 2
+        },
+        {
+          "name": "func_A7D2",
+          "addr": 42962,
+          "size": 66
+        },
+        {
+          "name": "func_A814",
+          "addr": 43028,
+          "size": 477
+        },
+        {
+          "name": "func_A9F1",
+          "addr": 43505,
+          "size": 36
+        },
+        {
+          "name": "func_AA15",
+          "addr": 43541,
+          "size": 34
+        },
+        {
+          "name": "func_AA37",
+          "addr": 43575,
+          "size": 5
+        },
+        {
+          "name": "func_AA3C",
+          "addr": 43580,
+          "size": 36
+        },
+        {
+          "name": "func_AA60",
+          "addr": 43616,
+          "size": 36
+        },
+        {
+          "name": "func_AA84",
+          "addr": 43652,
+          "size": 25
+        },
+        {
+          "name": "func_AA9D",
+          "addr": 43677,
+          "size": 241
+        },
+        {
+          "name": "func_AB8E",
+          "addr": 43918,
+          "size": 19
+        },
         {
           "name": "func_ABA1",
           "addr": 43937,
