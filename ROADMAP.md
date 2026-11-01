@@ -5,8 +5,8 @@ The project serves four purposes — preservation, recompilation, porting and le
 | # | Milestone | Status | Exit judged on |
 |---|---|---|---|
 | M1 | Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
-| M2 | Identified | current | name pass closed: True; unlabelled game functions: 0; review pending: 20 |
-| M3 | Platform boundary | later | 5/6 platform functions matched; PLATFORM.md present |
+| M2 | Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
+| M3 | Platform boundary | current | 5/6 platform functions matched; PLATFORM.md present |
 | M4 | Core | done | 17/17 core functions matched; FORMATS.md present |
 | M5 | Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 | Complete | later | 23/24 game functions matched; check ok=True |

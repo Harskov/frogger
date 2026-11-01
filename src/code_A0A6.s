@@ -365,8 +365,9 @@ func_A22D:
         sty     D_0070
         jsr     func_A371
         rts
-; clears the pages at D_2400 and D_2500, puts players 0 and 1 at horizontal positions $78 and $80,
-; and, when D_0078 is nonzero, copies 22 bytes into each page from offset $78; then resets state and calls func_B6DC
+; clears the pages at D_2400 and D_2500, sets players 0 and 1 to horizontal positions $78 and $80 and D_0681 to $CD,
+; and, when D_0078 is nonzero, copies the 22 bytes func_B6AF also copies into each page from offset $CD (A still holds
+; it); then clears D_0688-D_068A, sets D_0008 and D_0009 to $D8 and calls func_B6DC
 func_A371:
         ldy     #$00
         tya
@@ -418,8 +419,8 @@ func_A3C5:
         dey
         bne     @L_A3C8
         rts
-; takes two pointers from the table at D_B6ED by the index in X into D_00E0 and D_00E2, keeps the index,
-; sets the controls of sound channels 1 and 2 and silences channels 1-3' frequencies;
+; takes two pointers from the table at D_B6ED by the index in X into D_00E0 and D_00E2 and keeps the index in D_2974;
+; sets sound channels 1 and 2 to pure tone at volumes 5 and 3 ($A5, $A3) and zeroes the frequencies of channels 1-3;
 ; D_2873 gets 5 for index 0, 2 for index 2, else 4
 func_A3CF:
         lda     D_B6ED,x
@@ -745,10 +746,9 @@ func_A62D:
         bne     @L_A630
         sty     D_0FFA
         rts
-; probably the keypad interrupt (through VKYBDI): the BIOS has pushed A, so X and Y are saved here and A is pulled
-; last. Acts only when D_052F is 2 or more; the key code's low four bits pick the action: 9 restarts through
-; func_A3CF, func_A170 and func_B61A, 3 toggles D_0074 and D_0524 ($D0/$D4), 7 toggles D_0699 (0/2), 5 inverts
-; D_054E, and four other codes set D_054F to -4, 4, -3 or 3; D_052F is cleared on the way out
+; the keypad interrupt (func_A000 copies its address into VKYBDI from D_A066); X and Y are pushed after the BIOS's A.
+; With D_052F at 2 or more, a code whose low four bits are 9 calls func_A3CF, func_A170 and func_B61A; the five-bit codes
+; 3, 7 and 5 toggle D_0074, D_0699 and D_054E, and $1D, $0D, $17, $13 set D_054F to -4, 4, -3, 3
 func_A640:
         txa
         pha
@@ -836,9 +836,9 @@ func_A640:
         tax
         pla
         rti
-; display list interrupt: points VDSLST's low byte at $0D for the next handler, sets playfield colours 0-2 from
-; D_0501-D_0503 after WSYNC, the character base to $2000, players 2 and 3 from D_0692 and 8 to its right;
-; probably func_A77C stores A ($A7) as the vector's high byte and returns from the interrupt
+; display list interrupt: sets playfield colours 0-2 from D_0501-D_0503 after WSYNC, the character base to $2000 and
+; players 2 and 3 from D_0692 and 8 to its right; the next handler is $A70D, its low byte stored here and its high
+; byte ($A7, in A) by func_A77C, which also returns from the interrupt
 func_A6DD:
         pha
         lda     #$0D

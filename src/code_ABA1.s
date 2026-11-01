@@ -1,6 +1,7 @@
 ; @reference func_ABA1
 ; looks up a byte through a two-level table: A selects a pointer stored in page $07, and the index into the table it
-; points to is (X - $19 - D_0080[Y]) / 4; probably a screen column converted to a cell, Y preserved through D_37DF
+; points to is (X - $19 - D_0080[Y]) / 4, Y being kept in D_37DF while the pointer is read; probably a screen column
+; converted to a cell
 func_B5A7:
         sty     D_37DF
         sta     D_009C
@@ -17,7 +18,7 @@ func_B5A7:
         sec
         sbc     #$19
         sec
-        sbc     a:D_0080,y
+        sbc     D_0080,y
         lsr     a
         lsr     a
         tay
