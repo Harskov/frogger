@@ -1,7 +1,22 @@
 # core
 
 The functions that touch no audio or display register: called from the main loop, the vertical blank and the keypad
-handler. Their game meaning is not known yet; this page records how they connect (the cross references).
+handler. All 17 are matched; what each does is its purpose line in `docs/functions.tsv`. Their game meaning is mostly
+not known yet: this page records how they connect (the cross references) and what the matched code shows.
+
+The groups the code shows:
+
+- Drawing the playfield: `func_A41A` with its helpers `func_A5DD`, `func_A62A` and `func_A62D` fills nine rows of
+  screen memory for the value in $0693 and repeats each line's first 48 bytes after it. `func_B5CC` and `func_B5F3`
+  write two-row shapes of character codes ($67-$6D, $60-$65) 40 bytes apart; `func_B61A` draws `func_B5F3`'s shape
+  five times along a row, and `func_A22D` picks one of the two shapes per slot by whether the slot holds $67.
+- The players' images: `func_A371` clears players 0 and 1 and places them at row $CD; `func_B6AF` copies the same
+  22-byte image (`D_B6ED`+$18A and $3072) into players 2 and 3; `func_A22D` draws five frames into players 0 and 1.
+- Reading the screen: `func_B5A7` and `func_B629` convert a horizontal position into an index ((X - $19 - offset) / 4)
+  into a table found through page $07; `func_B629` reports whether the byte there is $00 or $0D. What the tables hold
+  is not known.
+- State resets: `func_B69C` and `func_B6DC` clear groups of RAM variables; `func_B659` writes six digits from three
+  BCD bytes (probably a score, unverified).
 
 ## Functions
 
@@ -14,7 +29,9 @@ handler. Their game meaning is not known yet; this page records how they connect
   RAM from $3313 upward, where the copy table's entry 12 puts 507 bytes.
 - `func_A5DD`, `func_A62D`, `func_A62A`: the chain `func_A41A` → `func_A5DD` → `func_A62D`, and `func_A62A`
   (3 bytes) from `func_A41A`; they share $0FF9 and $0FFA.
-- `func_A77C`: 5 bytes, reached from `func_A6DD`; writes $0207, the high byte of VDSLST.
+- `func_A77C`: 5 bytes, the shared tail of the first six display list interrupt handlers (from `func_A6DD`, and
+  from `func_A70D` to `func_A7D2` before they are matched); writes $0207, the high byte of VDSLST, and returns from
+  the interrupt. Its label's evidence ("it touches no audio or display register") is in `docs/functions.tsv`.
 - `func_B5A7`, `func_B629`, `func_B659`: called only from the vertical blank `func_ABA1`.
 - `func_B5CC`, `func_B5F3`: called from `func_A22D` and `func_ABA1` (`func_B5F3` also from `func_B61A`).
 - `func_B61A`: called from `func_A0A6` and `func_A640`; calls `func_B5F3`.

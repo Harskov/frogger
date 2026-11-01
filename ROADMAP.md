@@ -10,7 +10,7 @@ The project serves four purposes — preservation, recompilation, porting and le
 | M4 | Core | done | 17/17 core functions matched; FORMATS.md present |
 | M5 | Gameplay | later | 0/0 gameplay functions matched (no function carries the label; the labels are not all written yet) |
 | M6 | Complete | later | 23/39 game functions matched; check ok=True |
-| M7 | Documented | done | docs.py check ok=True (2026-10-29T20:37:30Z) |
+| M7 | Documented | done | docs.py check ok=True (2026-11-01T11:06:42Z) |
 | M8 | Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 | Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 23; named types with two layouts: 0 |
 

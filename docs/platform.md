@@ -11,9 +11,12 @@ up the display hardware. Each label's evidence is in `docs/functions.tsv`; the r
   $0700 and runs the main loop (see `ARCHITECTURE.md`).
 - `func_A170`: called from `func_A0A6` and `func_A640`; writes NMIEN and PRIOR and reads `D_B6ED`.
 - `func_A640`: the keypad handler (VKYBDI); reads KBCODE and STIMER.
-- `func_A6DD`: the display list interrupt (VDSLST); waits on WSYNC and writes the playfield colours, CHBASE and the
-  positions of players 2 and 3.
-- `func_ABA1`: the deferred vertical blank (VVBLKD), 2,566 bytes: the bulk of the per-frame work.
+- `func_A6DD`: the first display list interrupt (VDSLST); waits on WSYNC and writes the playfield colours, CHBASE
+  and the positions of players 2 and 3, then points VDSLST at the second handler, $A70D (the chain: `ARCHITECTURE.md`).
+- `func_ABA1`: the deferred vertical blank (VVBLKD), 2,566 bytes: the bulk of the per-frame work. Not matched yet,
+  the one platform function left.
+
+Five of the six are matched; each one's purpose line is in `docs/functions.tsv`.
 
 ## Evidence
 
