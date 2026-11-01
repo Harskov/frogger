@@ -1,12 +1,12 @@
 name	unit	kind	status	label	evidence
 func_A000	code_A000	function	matched	platform	the cartridge's start vector (GOCART, $BFFE) points at it
-func_A0A6	code_A0A6	function	asm	platform	it stores to the display register GRACTL at $A12D
+func_A0A6	code_A0A6	function	matched	platform	it stores to the display register GRACTL at $A12D
 func_A170	code_A0A6	function	matched	platform	it stores to the display register NMIEN at $A226
 func_A22D	code_A0A6	function	matched	core	called from func_A0A6; it touches no audio or display register
 func_A371	code_A0A6	function	matched	core	called from func_A170, func_A22D, func_ABA1; it touches no audio or display register
 func_A3C5	code_A0A6	function	matched	core	called from func_A22D; it touches no audio or display register
 func_A3CF	code_A0A6	function	matched	audio	it stores to POKEY's AUDC1 at $A3F0
-func_A41A	code_A0A6	function	asm	core	called from func_A0A6, func_A170; it touches no audio or display register
+func_A41A	code_A0A6	function	matched	core	called from func_A0A6, func_A170; it touches no audio or display register
 func_A5DD	code_A0A6	function	matched	core	called from func_A41A; it touches no audio or display register
 func_A62A	code_A0A6	function	matched	core	called from func_A41A; it touches no audio or display register
 func_A62D	code_A0A6	function	matched	core	called from func_A5DD; it touches no audio or display register

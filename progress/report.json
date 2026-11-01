@@ -16,11 +16,11 @@
   {
    "id": "core",
    "measures": {
-    "fuzzy_match_percent": 64.63,
-    "matched_code": 824,
-    "matched_code_percent": 64.63,
-    "matched_functions": 16,
-    "matched_functions_percent": 94.12,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 1275,
+    "matched_code_percent": 100.0,
+    "matched_functions": 17,
+    "matched_functions_percent": 100.0,
     "total_code": 1275,
     "total_functions": 17
    },
@@ -29,11 +29,11 @@
   {
    "id": "platform",
    "measures": {
-    "fuzzy_match_percent": 15.2,
-    "matched_code": 496,
-    "matched_code_percent": 15.2,
-    "matched_functions": 4,
-    "matched_functions_percent": 66.67,
+    "fuzzy_match_percent": 21.38,
+    "matched_code": 698,
+    "matched_code_percent": 21.38,
+    "matched_functions": 5,
+    "matched_functions_percent": 83.33,
     "total_code": 3264,
     "total_functions": 6
    },
@@ -41,12 +41,12 @@
   }
  ],
  "measures": {
-  "complete_units": 3,
-  "fuzzy_match_percent": 30.23,
-  "matched_code": 1395,
-  "matched_code_percent": 30.23,
-  "matched_functions": 21,
-  "matched_functions_percent": 87.5,
+  "complete_units": 4,
+  "fuzzy_match_percent": 44.39,
+  "matched_code": 2048,
+  "matched_code_percent": 44.39,
+  "matched_functions": 23,
+  "matched_functions_percent": 95.83,
   "total_code": 4614,
   "total_functions": 24,
   "total_units": 5
@@ -84,7 +84,7 @@
   {
    "functions": [
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_A0A6",
      "size": 202
     },
@@ -114,7 +114,7 @@
      "size": 75
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_A41A",
      "size": 451
     },
@@ -145,18 +145,18 @@
     }
    ],
    "measures": {
-    "complete_units": 0,
-    "fuzzy_match_percent": 60.16,
-    "matched_code": 986,
-    "matched_code_percent": 60.16,
-    "matched_functions": 10,
-    "matched_functions_percent": 83.33,
+    "complete_units": 1,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 1639,
+    "matched_code_percent": 100.0,
+    "matched_functions": 12,
+    "matched_functions_percent": 100.0,
     "total_code": 1639,
     "total_functions": 12,
     "total_units": 1
    },
    "metadata": {
-    "complete": false,
+    "complete": true,
     "module_name": "code_A0A6",
     "progress_categories": [
      "audio",

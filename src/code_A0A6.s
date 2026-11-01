@@ -1,4 +1,117 @@
-; @reference func_A0A6
+; never returns (its caller is func_A000): fills D_1028 and D_1438, builds the bit-reversal table at D_2980 and through it copies the bytes
+; from D_B6ED+$138 to D_3020 mirrored, up to the first $FF; builds 32 decimal counts at D_3BD0, sets the display and
+; interrupt state, calls func_A170, then loops on func_A22D, calling func_A41A whenever D_0693 differs from D_3299
+func_A0A6:
+        lda     #$66
+        ldx     #$4F
+@L_A0AA:
+        sta     D_1028,x
+        dex
+        bpl     @L_A0AA
+        jsr     func_B61A
+        ldx     #$2F
+@L_A0B5:
+        lda     #$C4
+        sta     D_1438,x
+        dex
+        bmi     @L_A0CA
+        lda     #$C3
+        sta     D_1438,x
+        dex
+        cpx     #$17
+        bne     @L_A0B5
+        dex
+        bpl     @L_A0B5
+@L_A0CA:
+        ldx     #$00
+@L_A0CC:
+        ldy     #$07
+        txa
+@L_A0CF:
+        lsr     a
+        rol     D_2980,x
+        dey
+        bpl     @L_A0CF
+        inx
+        bne     @L_A0CC
+        lda     #<(D_B6ED+$138)
+        sta     D_00D0
+        lda     #>(D_B6ED+$138)
+        sta     D_00D1
+        lda     #<D_3020
+        sta     D_00D2
+        lda     #>D_3020
+        sta     D_00D3
+        ldy     #$00
+@L_A0EB:
+        lda     (D_00D0),y
+        tax
+        lda     D_2980,x
+        sta     (D_00D2),y
+        cmp     #$FF
+        beq     @L_A100
+        iny
+        bne     @L_A0EB
+        inc     D_00D1
+        inc     D_00D3
+        bne     @L_A0EB
+@L_A100:
+        sed
+        ldx     #$00
+        txa
+        clc
+@L_A105:
+        sta     D_3BD0,x
+        adc     #$01
+        inx
+        cpx     #$20
+        bne     @L_A105
+        cld
+        ldy     #$0A
+        lda     #$02
+@L_A114:
+        sta     D_36F1,y
+        sta     D_199D,y
+        dey
+        bpl     @L_A114
+        sta     D_069A
+        sta     D_2FD0
+        lda     #$00
+        sta     D_0005
+        lda     #$07
+        sta     D_0006
+        lda     #$03
+        sta     GRACTL
+        lda     #$24
+        sta     PMBASE
+        lda     #$3E
+        sta     D_0007
+        lda     #$02
+        sta     SKCTL
+        jsr     func_A170
+        lda     #$40
+        sta     D_0000
+        sta     IRQEN
+        cli
+@L_A149:
+        jsr     func_A22D
+        lda     D_0693
+        cmp     D_3299
+        beq     @L_A16D
+        cmp     #$02
+        bcc     @L_A15B
+        sta     D_069E
+@L_A15B:
+        cmp     #$05
+        bcc     @L_A164
+        inc     D_069B
+        lda     #$00
+@L_A164:
+        sta     D_3299
+        sta     D_0693
+        jsr     func_A41A
+@L_A16D:
+        jmp     @L_A149
 ; copies 18 bytes from the table at D_B6ED+$3F7 into D_0531 and D_0561, clears D_007F-D_0090 and D_0600/D_0620,
 ; calls func_A41A, func_A371 and func_B6AF, sets the shadow registers, PRIOR and a block of state bytes,
 ; then enables the display list and vertical blank interrupts and calls func_B6DC
@@ -343,7 +456,234 @@ func_A3CF:
 @L_A416:
         sty     D_2873
         rts
-; @reference func_A41A
+; fills nine rows, two lines $60 apart from the addresses in the table at D_B6ED+$424: for D_0693, the tables at D_333B,
+; D_3327, D_3313, D_331D and D_3331 give each row's gap, run count and run length, copied from the D_33E5/D_33F7 pointers
+; with func_A5DD between runs; then every line's first 48 bytes are repeated after it (probably for a wrap-around scroll)
+func_A41A:
+        lda     #$08
+        sta     D_0FF7
+@L_A41F:
+        lda     D_0FF7
+        asl     a
+        tax
+        lda     D_B6ED+$424,x
+        sta     D_00B8
+        clc
+        adc     #$60
+        sta     D_00BA
+        lda     D_B6ED+$425,x
+        sta     D_00B9
+        adc     #$00
+        sta     D_00BB
+        lda     D_33E5,x
+        sta     D_00BC
+        lda     D_33E6,x
+        sta     D_00BD
+        lda     D_33F7,x
+        sta     D_00BE
+        lda     D_33F8,x
+        sta     D_00BF
+        lda     #$00
+        sta     D_0FFA
+        sta     D_0FFB
+        ldx     D_0FF7
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_333B,y
+        sta     D_009E
+        lda     D_333C,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        jsr     func_A62A
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_3327,y
+        sta     D_009E
+        lda     D_3328,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        bne     @L_A484
+        jmp     @L_A50B
+@L_A484:
+        sta     D_0FF8
+        cmp     #$01
+        bne     @L_A4B6
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_331D,y
+        sta     D_009E
+        lda     D_331E,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        bne     @L_A4B6
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_3331,y
+        sta     D_009E
+        lda     D_3332,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        jsr     func_A5DD
+@L_A4B6:
+        ldy     D_0FFB
+        lda     (D_00BC),y
+        ldy     D_0FFA
+        sta     (D_00B8),y
+        ldy     D_0FFB
+        lda     (D_00BE),y
+        ldy     D_0FFA
+        sta     (D_00BA),y
+        inc     D_0FFA
+        inc     D_0FFB
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_3313,y
+        sta     D_009E
+        lda     D_3314,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        cmp     D_0FFB
+        bne     @L_A4B6
+        lda     #$00
+        sta     D_0FFB
+        dec     D_0FF8
+        beq     @L_A50B
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_3331,y
+        sta     D_009E
+        lda     D_3332,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        jsr     func_A5DD
+        jmp     @L_A4B6
+@L_A50B:
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_331D,y
+        sta     D_009E
+        lda     D_331E,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        beq     @L_A584
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_3331,y
+        sta     D_009E
+        lda     D_3332,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        jsr     func_A5DD
+        txa
+        asl     a
+        tay
+        lda     D_340A,y
+        sta     D_00BD
+        lda     D_3409,y
+        sta     D_00BC
+        lda     D_341C,y
+        sta     D_00BF
+        lda     D_341B,y
+        sta     D_00BE
+        lda     #$00
+        sta     D_0FFB
+@L_A552:
+        ldy     D_0FFB
+        lda     (D_00BC),y
+        ldy     D_0FFA
+        sta     (D_00B8),y
+        ldy     D_0FFB
+        lda     (D_00BE),y
+        ldy     D_0FFA
+        sta     (D_00BA),y
+        inc     D_0FFA
+        inc     D_0FFB
+        lda     D_0693
+        asl     a
+        tay
+        lda     D_331D,y
+        sta     D_009E
+        lda     D_331E,y
+        sta     D_009F
+        txa
+        tay
+        lda     (D_009E),y
+        cmp     D_0FFB
+        bne     @L_A552
+@L_A584:
+        dec     D_0FF7
+        bmi     @L_A58C
+        jmp     @L_A41F
+@L_A58C:
+        ldx     #$10
+@L_A58E:
+        lda     D_B6ED+$424,x
+        sta     D_00B8
+        clc
+        adc     #$30
+        sta     D_00BC
+        lda     D_B6ED+$425,x
+        sta     D_00B9
+        adc     #$00
+        sta     D_00BD
+        ldy     #$2F
+@L_A5A3:
+        lda     (D_00B8),y
+        sta     (D_00BC),y
+        dey
+        bpl     @L_A5A3
+        lda     D_00B8
+        clc
+        adc     #$60
+        sta     D_00B8
+        lda     D_00B9
+        adc     #$00
+        sta     D_00B9
+        lda     D_00BC
+        clc
+        adc     #$60
+        sta     D_00BC
+        lda     D_00BD
+        adc     #$00
+        sta     D_00BD
+        ldy     #$2F
+@L_A5C6:
+        lda     (D_00B8),y
+        sta     (D_00BC),y
+        dey
+        bpl     @L_A5C6
+        dex
+        dex
+        bpl     @L_A58E
+        lda     #$00
+        sta     D_0682
+        sta     D_0683
+        sta     D_0696
+        rts
 ; stores A in D_0FF9 as the clear count; X below 4 clears that many bytes through func_A62D;
 ; X of 4 or 7 clears, then puts $0D at the last cleared index; any other X puts $0D at D_0FFA, steps past it,
 ; and falls through into func_A62A with the X'th byte of the D_3331 table entry for D_0693, less one, as the count
