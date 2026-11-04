@@ -38,6 +38,7 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 | M7 Documented | done | docs.py check ok=True (2026-11-01T11:06:42Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 23; named types with two layouts: 0 |
+| M10 Designed | later | no design document yet |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
 
