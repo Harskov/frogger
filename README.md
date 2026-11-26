@@ -35,10 +35,10 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 | M4 Core | later | 16/19 core functions matched; FORMATS.md present |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 Complete | later | 23/39 game functions matched; check ok=True |
-| M7 Documented | later | docs.py check on the tree as it stands: 8 gap(s), first: ARCHITECTURE.md cites 1 workbench-only file(s) the public tree does not carry (cite the source, a symbol, a string or...; last recorded ok=True (2026-11-01T11:06:42Z) |
+| M7 Documented | later | docs.py check on the tree as it stands: 8 gap(s), first: ARCHITECTURE.md cites 1 workbench-only file(s) the public tree does not carry (cite the source, a symbol, a string or...; last recorded ok=False (2026-11-26T08:19:31Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
-| M10 Designed | later | no design document yet |
+| M10 Designed | later | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=True; coverage current |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
 
@@ -70,7 +70,7 @@ maintainer's tooling does with a merged pull request.
 ## Layout
 
 `src/` the source in the layout the toolchain consumes (one file per unit; a function not yet accepted is a reference
-line) · `docs/` the architecture, the subsystem pages, the code map and `NAMES.md` (every name and its evidence) · `config/atari5200-ca65/` the toolchain pin and the
+line) · `docs/` the architecture, the subsystem pages, the code map and `NAMES.md` (every name and its evidence), and the [game design document](docs/design/GAME-DESIGN-DOCUMENT.md) · `config/atari5200-ca65/` the toolchain pin and the
 checksum · `symbols/` the symbol map with its evidence · `tools/` the contributor copies of the lint and the check ·
 `progress/report.json` the progress report.
 

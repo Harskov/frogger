@@ -10,7 +10,7 @@ up the display hardware. Each label's evidence is in `docs/functions.tsv`; the r
 - `func_A0A6`: reached from `func_A000`. It writes GRACTL, PMBASE, SKCTL and IRQEN, sets the display-list shadow to
   $0700 and runs the main loop (see `ARCHITECTURE.md`).
 - `func_A170`: called from `func_A0A6` and `func_A640`; writes NMIEN and PRIOR and reads `D_B6ED`.
-- `func_A640`: the keypad handler (VKYBDI); reads KBCODE and STIMER.
+- `func_A640`: the keypad handler (VKYBDI); reads KBCODE only (STIMER shares its address and is never written).
 - `func_A6DD`: the first display list interrupt (VDSLST); waits on WSYNC and writes the playfield colours, CHBASE
   and the positions of players 2 and 3, then points VDSLST at the second handler, $A70D (the chain: `ARCHITECTURE.md`).
 - `func_ABA1`: the deferred vertical blank (VVBLKD), 2,566 bytes: the bulk of the per-frame work. Not matched yet,

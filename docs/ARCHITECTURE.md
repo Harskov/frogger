@@ -43,7 +43,7 @@ The copy table writes the vector table at $0200 (entry 6, from $BBE3). VIMIRQ an
 |---|---|---|
 | VVBLKD $0204 (deferred vertical blank) | `func_ABA1` | 2,566 bytes calling nine functions. It reads TRIG0, CONSOL, RANDOM and the collision registers; writes the player and missile positions, HSCROL and POKEY channel 4; stores to VDSLST; jumps to the BIOS at $FCB2 |
 | VDSLST $0206 (display list interrupt) | `func_A6DD` | waits on WSYNC and rewrites the playfield colours, CHBASE and two players' positions, then points the vector at the next handler (below) |
-| VKYBDI $0208 (keypad) | `func_A640` | reads KBCODE and STIMER; calls `func_A170`, `func_A3CF`, `func_B61A`, `func_B69C`; toggles $0074, $0699 and $054E on three codes and sets $054F to -4, 4, -3 or 3 on four |
+| VKYBDI $0208 (keypad) | `func_A640` | reads KBCODE (STIMER, the write side of the same address, is never written); calls `func_A170`, `func_A3CF`, `func_B61A`, `func_B69C`; toggles $0074, $0699 and $054E on three codes and sets $054F to -4, 4, -3 or 3 on four |
 
 Most of the per-frame work happens in the deferred vertical blank, not in the main loop.
 
