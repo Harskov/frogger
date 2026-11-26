@@ -859,26 +859,427 @@ func_A6DD:
         sta     HPOSP3
         lda     #$A7
         bne     func_A77C
-; @reference func_A70D
-; @reference func_A73C
+; second handler of the display list interrupt chain: from its line the playfield is wide ($3F into DMACTL),
+; scrolled by D_0080 and coloured from D_0504-D_0508; the next handler is func_A73C
+func_A70D:
+        pha
+        lda     #<func_A73C
+        sta     VDSLST
+        lda     D_0080
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_0504
+        sta     COLBK
+        lda     #$3F
+        sta     DMACTL
+        lda     D_0506
+        sta     COLPF1
+        lda     D_0507
+        sta     COLPF2
+        lda     D_0508
+        sta     COLPF0
+        lda     #>func_A73C
+        bne     func_A77C
+; third handler: its band is scrolled by D_0081 and takes playfield colours 0 and 2 from tables indexed by D_0693;
+; players 2 and 3 move to D_0682. X is kept in D_199B because the interrupt saved only A. Falls through into func_A77C
+func_A73C:
+        pha
+        lda     #<func_A781
+        sta     VDSLST
+        lda     D_0081
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_0509
+        sta     COLPF1
+        stx     D_199B
+        ldx     D_0693
+        lda     D_04F1,x
+        sta     COLPF0
+        lda     D_04F6,x
+        sta     COLPF2
+        ldx     D_199B
+        lda     D_0682
+        sta     HPOSP2
+        clc
+        adc     #$08
+        sta     HPOSP3
+        lda     D_0520
+        sta     COLPM2
+        sta     COLPM3
+        lda     #>func_A781
 ; last step of a display list interrupt handler: A becomes the high byte of the next vector, then the saved A is restored
 func_A77C:
         sta     VDSLST+1
         pla
         rti
-; @reference func_A781
-; @reference func_A7A5
+; fourth handler: its band is scrolled by D_0082 and coloured from D_050A-D_050C; the next handler is func_A7A5
+func_A781:
+        pha
+        lda     #<func_A7A5
+        sta     VDSLST
+        lda     D_0082
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_050B
+        sta     COLPF2
+        lda     D_050A
+        sta     COLPF0
+        lda     D_050C
+        sta     COLPF1
+        lda     #>func_A7A5
+        bne     func_A77C
+; fifth handler: its band is scrolled by D_0083; players 2 and 3 move to D_0696 in colour D_0522;
+; falls through into func_A7D0, whose branch reaches the shared tail
+func_A7A5:
+        pha
+        lda     #<func_A7D2
+        sta     VDSLST
+        lda     D_0083
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_0696
+        sta     HPOSP2
+        clc
+        adc     #$08
+        sta     HPOSP3
+        lda     D_0522
+        sta     COLPM2
+        sta     COLPM3
+        lda     D_050D
+        sta     COLPF1
+        lda     #>func_A7D2
 ; @reference func_A7D0
 ; @reference func_A7D2
-; @reference func_A814
-; @reference func_A9F1
-; @reference func_AA15
-; @reference func_AA37
-; @reference func_AA3C
-; @reference func_AA60
-; @reference func_AA84
+; seventh handler: the character set at $1C00 from its line, one mark per try after the first (D_069B) at D_101D, and six
+; countdowns: D_068C steps once every 240 calls, the others cycle animation frames into glyphs of both character sets and
+; into players 2 and 3. Keeps X and Y itself, since the interrupt saved only A
+func_A814:
+        pha
+        lda     D_0510
+        sta     WSYNC
+        sta     COLBK
+        lda     #$1C
+        sta     CHBASE
+        stx     D_199B
+        ldx     D_0693
+        lda     D_04FB,x
+        sta     COLPF3
+        lda     #<func_A9F1
+        sta     VDSLST
+        lda     #>func_A9F1
+        sta     VDSLST+1
+        sty     D_199C
+        ldx     D_069B
+        ldy     #$00
+@L_A841:
+        lda     #$00
+        cpx     #$02
+        bcc     @L_A84A
+        dex
+        lda     #$0B
+@L_A84A:
+        sta     D_101D,y
+        lda     #$00
+        sta     D_101E,y
+        iny
+        iny
+        cpy     #$0A
+        bcc     @L_A841
+        dec     D_199D
+        bne     @L_A865
+        lda     #$F0
+        sta     D_199D
+        dec     D_068C
+@L_A865:
+        dec     D_199E
+        bne     @L_A8B6
+        ldx     D_19B1
+        lda     D_B6ED+$446,x
+        sta     D_199E
+        inc     D_19B1
+        lda     D_19B1
+        cmp     #$03
+        bcc     @L_A882
+        lda     #$00
+        sta     D_19B1
+@L_A882:
+        tay
+        ldx     D_B6ED+$30D,y
+        ldy     #$05
+@L_A888:
+        lda     D_B6ED+$2B3,x
+        sta     D_2288,y
+        lda     D_B6ED+$2D7,x
+        sta     D_2290,y
+        lda     D_B6ED+$2FB,x
+        sta     D_2298,y
+        inx
+        dey
+        bpl     @L_A888
+        ldy     #$05
+@L_A8A0:
+        dex
+        lda     D_B6ED+$2B3,x
+        sta     D_2272,y
+        lda     D_B6ED+$2D7,x
+        sta     D_227A,y
+        lda     D_B6ED+$2FB,x
+        sta     D_2282,y
+        dey
+        bpl     @L_A8A0
+@L_A8B6:
+        dec     D_199F
+        bne     @L_A8E7
+        lda     #$06
+        sta     D_199F
+        inc     D_19B2
+        lda     D_19B2
+        cmp     #$03
+        bcc     @L_A8CF
+        lda     #$00
+        sta     D_19B2
+@L_A8CF:
+        tax
+        ldy     #$02
+@L_A8D2:
+        lda     D_B6ED+$315,x
+        sta     D_1EA2,y
+        sta     D_1EBB,y
+        lda     D_B6ED+$318,x
+        sta     D_1EAA,y
+        sta     D_1EC3,y
+        dey
+        bpl     @L_A8D2
+@L_A8E7:
+        dec     D_19A0
+        bne     @L_A938
+        ldx     D_19B3
+        lda     D_B6ED+$443,x
+        sta     D_19A0
+        inc     D_19B3
+        lda     D_19B3
+        cmp     #$08
+        bcc     @L_A904
+        lda     #$00
+        sta     D_19B3
+@L_A904:
+        tay
+        ldx     D_B6ED+$30D,y
+        ldy     #$05
+@L_A90A:
+        lda     D_B6ED+$2A1,x
+        sta     D_22B8,y
+        lda     D_B6ED+$2C5,x
+        sta     D_22C0,y
+        lda     D_B6ED+$2E9,x
+        sta     D_22C8,y
+        inx
+        dey
+        bpl     @L_A90A
+        ldy     #$05
+@L_A922:
+        dex
+        lda     D_B6ED+$2A1,x
+        sta     D_22A2,y
+        lda     D_B6ED+$2C5,x
+        sta     D_22AA,y
+        lda     D_B6ED+$2E9,x
+        sta     D_22B2,y
+        dey
+        bpl     @L_A922
+@L_A938:
+        dec     D_19A1
+        bne     @L_A974
+        lda     #$50
+        sta     D_19A1
+        inc     D_19B4
+        lda     D_19B4
+        ldx     #$05
+        cmp     #$02
+        bcc     @L_A954
+        lda     #$00
+        sta     D_19B4
+        tax
+@L_A954:
+        ldy     #$00
+@L_A956:
+        lda     D_B6ED+$31B,x
+        sta     D_200B,y
+        lda     D_B6ED+$325,x
+        sta     D_2012,y
+        lda     D_B6ED+$32F,x
+        sta     D_2048,y
+        lda     D_B6ED+$339,x
+        sta     D_2050,y
+        inx
+        iny
+        cpy     #$05
+        bcc     @L_A956
+@L_A974:
+        dec     D_19A2
+        bne     @L_A9E9
+        lda     #$07
+        sta     D_19A2
+        inc     D_19B5
+        lda     D_19B5
+        cmp     #$04
+        bcc     @L_A98D
+        lda     #$00
+        sta     D_19B5
+@L_A98D:
+        asl     a
+        asl     a
+        asl     a
+        sta     D_199A
+        lda     D_0683
+        bmi     @L_A9A3
+        lda     #<(D_B6ED+$343)
+        sta     D_00E6
+        lda     #>(D_B6ED+$343)
+        sta     D_00E7
+        jmp     @L_A9AB
+@L_A9A3:
+        lda     #<(D_B6ED+$383)
+        sta     D_00E6
+        lda     #>(D_B6ED+$383)
+        sta     D_00E7
+@L_A9AB:
+        lda     D_0685
+        bmi     @L_A9BB
+        lda     #<(D_B6ED+$343)
+        sta     D_00E8
+        lda     #>(D_B6ED+$343)
+        sta     D_00E9
+        jmp     @L_A9C3
+@L_A9BB:
+        lda     #<(D_B6ED+$383)
+        sta     D_00E8
+        lda     #>(D_B6ED+$383)
+        sta     D_00E9
+@L_A9C3:
+        ldx     #$00
+@L_A9C5:
+        ldy     D_199A
+        lda     (D_00E6),y
+        sta     D_2653,x
+        lda     (D_00E8),y
+        sta     D_2684,x
+        tya
+        clc
+        adc     #$20
+        tay
+        lda     (D_00E6),y
+        sta     D_2753,x
+        lda     (D_00E8),y
+        sta     D_2784,x
+        inc     D_199A
+        inx
+        cpx     #$08
+        bcc     @L_A9C5
+@L_A9E9:
+        ldy     D_199C
+        ldx     D_199B
+        pla
+        rti
+; eighth handler: its band is scrolled by D_0085 and coloured from D_0512-D_0514; the next handler is func_AA15
+func_A9F1:
+        pha
+        lda     #<func_AA15
+        sta     VDSLST
+        lda     D_0085
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_0512
+        sta     COLPF0
+        lda     D_0513
+        sta     COLPF1
+        lda     D_0514
+        sta     COLPF2
+        lda     #>func_AA15
+        bne     func_AA37
+; ninth handler: its band is scrolled by D_0086 and coloured from D_0515-D_0517; falls through into func_AA37
+func_AA15:
+        pha
+        lda     #<func_AA3C
+        sta     VDSLST
+        lda     D_0086
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_0515
+        sta     COLPF0
+        lda     D_0516
+        sta     COLPF1
+        lda     D_0517
+        sta     COLPF2
+        lda     #>func_AA3C
+; last step of a display list interrupt handler in the lower half: a copy of func_A77C's, which is out of branch range
+; there; A becomes the high byte of the next vector, then the saved A is restored
+func_AA37:
+        sta     VDSLST+1
+        pla
+        rti
+; tenth handler: its band is scrolled by D_0087 and coloured from D_0518-D_051A; the next handler is func_AA60
+func_AA3C:
+        pha
+        lda     #<func_AA60
+        sta     VDSLST
+        lda     D_0087
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_051A
+        sta     COLPF2
+        lda     D_0518
+        sta     COLPF0
+        lda     D_0519
+        sta     COLPF1
+        lda     #>func_AA60
+        bne     func_AA37
+; eleventh handler: its band is scrolled by D_0088 and coloured from D_051B-D_051D; the next handler is func_AA84
+func_AA60:
+        pha
+        lda     #<func_AA84
+        sta     VDSLST
+        lda     D_0088
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_051B
+        sta     COLPF0
+        lda     D_051C
+        sta     COLPF1
+        lda     D_051D
+        sta     COLPF2
+        lda     #>func_AA84
+        bne     func_AA37
+; twelfth handler: the background colour D_051E and playfield colour 3 from D_0525 from its line, with no scroll;
+; the next handler is func_AA9D
+func_AA84:
+        pha
+        lda     D_051E
+        sta     WSYNC
+        sta     COLBK
+        lda     D_0525
+        sta     COLPF3
+        lda     #<func_AA9D
+        sta     VDSLST
+        lda     #>func_AA9D
+        bne     func_AA37
 ; @reference func_AA9D
-; @reference func_AB8E
+; returns A plus A/2 times D_2873, the factor func_A3CF sets for each sound (5, 2 or 4); probably a note's length
+; scaled for the sound being played
+func_AB8E:
+        tay
+        lsr     a
+        sta     D_296A
+        tya
+        ldy     D_2873
+        beq     @L_ABA0
+@L_AB99:
+        clc
+        adc     D_296A
+        dey
+        bne     @L_AB99
+@L_ABA0:
+        rts
 ; @reference func_ABA1
 ; looks up a byte through a two-level table: A selects a pointer stored in page $07, and the index into the table it
 ; points to is (X - $19 - D_0080[Y]) / 4, Y being kept in D_37DF while the pointer is read; probably a screen column
