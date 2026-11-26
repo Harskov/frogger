@@ -16,41 +16,28 @@
   {
    "id": "core",
    "measures": {
-    "fuzzy_match_percent": 100.0,
-    "matched_code": 1275,
-    "matched_code_percent": 100.0,
-    "matched_functions": 17,
-    "matched_functions_percent": 100.0,
-    "total_code": 1275,
-    "total_functions": 17
+    "fuzzy_match_percent": 97.86,
+    "matched_code": 1191,
+    "matched_code_percent": 97.86,
+    "matched_functions": 16,
+    "matched_functions_percent": 84.21,
+    "total_code": 1217,
+    "total_functions": 19
    },
    "name": "core"
   },
   {
    "id": "platform",
    "measures": {
-    "fuzzy_match_percent": 21.38,
-    "matched_code": 698,
-    "matched_code_percent": 21.38,
-    "matched_functions": 5,
-    "matched_functions_percent": 83.33,
-    "total_code": 3264,
-    "total_functions": 6
+    "fuzzy_match_percent": 17.42,
+    "matched_code": 782,
+    "matched_code_percent": 17.42,
+    "matched_functions": 6,
+    "matched_functions_percent": 31.58,
+    "total_code": 4489,
+    "total_functions": 19
    },
    "name": "platform"
-  },
-  {
-   "id": "unlabelled",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "matched_code": 0,
-    "matched_code_percent": 0.0,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "total_code": 1167,
-    "total_functions": 15
-   },
-   "name": "unlabelled"
   }
  ],
  "measures": {
@@ -299,8 +286,7 @@
     "progress_categories": [
      "audio",
      "core",
-     "platform",
-     "unlabelled"
+     "platform"
     ],
     "source_path": "src/code_A0A6.s"
    },

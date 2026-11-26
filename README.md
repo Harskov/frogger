@@ -25,19 +25,19 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 
 ## Progress
 
-**23 of 39 game functions are matched** (2,048 of 5,781 bytes of code, 35.43 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 24 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**23 of 39 game functions are matched** (2,048 of 5,781 bytes of code, 35.43 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 39 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
-| M2 Identified | current | name pass closed: True; unlabelled game functions: 15; review pending: 0 |
-| M3 Platform boundary | later | 5/6 platform functions matched; PLATFORM.md present |
-| M4 Core | done | 17/17 core functions matched; FORMATS.md present |
-| M5 Gameplay | later | 0/0 gameplay functions matched (no function carries the label; the labels are not all written yet) |
+| M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
+| M3 Platform boundary | current | 6/19 platform functions matched; PLATFORM.md present |
+| M4 Core | later | 16/19 core functions matched; FORMATS.md present |
+| M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 Complete | later | 23/39 game functions matched; check ok=True |
-| M7 Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-11-01T11:06:42Z) |
+| M7 Documented | later | docs.py check on the tree as it stands: 8 gap(s), first: ARCHITECTURE.md cites 1 workbench-only file(s) the public tree does not carry (cite the source, a symbol, a string or...; last recorded ok=True (2026-11-01T11:06:42Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 23; named types with two layouts: 0 |
+| M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
 | M10 Designed | later | no design document yet |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
