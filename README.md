@@ -37,7 +37,7 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 | M6 Complete | done | 39/39 game functions matched; check ok=True |
 | M7 Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-11-29T12:11:58Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
+| M9 Reverse-engineered | current | names without checked evidence: 0; matches since the last name pass: 6; named types with two layouts: 0 |
 | M10 Designed | done | GAME-DESIGN-DOCUMENT.md Final; gdd.py check ok=True; coverage current |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
