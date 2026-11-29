@@ -21,9 +21,11 @@ IRQEN) and enters its main loop.
 
 `func_A0A6` loops forever. Each pass calls `func_A22D`, then compares the round counter `D_0693` with its copy
 `D_3299`. The per-frame handler adds one to `D_0693` when all five slots are filled (below). When the two differ, the
-loop keeps the new value (from 2 on also in `D_069E`); at 5 it adds a try (`inc D_069B`) and starts again at 0, so the
-counter runs 0 to 4. It then calls `func_A41A`, which redraws the playfield rows for that round from the row-address
-table at `D_B6ED`+$424; the display list interrupts take some of their colours from tables indexed by it too.
+loop keeps the new value; at 5 it adds a try (`inc D_069B`) and starts again at 0, so the counter runs 0 to 4. From 2
+on it also stores the value in `D_069E`, which only a game's start clears (`func_A170`): once set, that byte lets two
+of the shapes on players 2 and 3 appear (below). The loop then calls `func_A41A`, which redraws the playfield rows for
+that round from the row-address table at `D_B6ED`+$424 (what the rows hold: `core.md`, "The rows"); the display list
+interrupts take some of their colours from tables indexed by it too.
 
 `D_069B` holds the tries: a game starts with 5 (the keypad handler, below), the round's wrap adds one, and `func_A814`
 draws one mark per try after the first. `func_A22D` returns at once unless `D_0689` is set, which every lost-try path
@@ -45,7 +47,7 @@ The copy table writes the vector table at $0200 (entry 6, from $BBE3). VIMIRQ an
 |---|---|---|
 | VVBLKD $0204 (deferred vertical blank) | `func_ABA1` | 2,566 bytes calling nine functions. It reads TRIG0, CONSOL, RANDOM and the collision registers; writes the player and missile positions, HSCROL and POKEY channel 4; stores to VDSLST; jumps to the BIOS at $FCB2 |
 | VDSLST $0206 (display list interrupt) | `func_A6DD` | waits on WSYNC and rewrites the playfield colours, CHBASE and two players' positions, then points the vector at the next handler (below) |
-| VKYBDI $0208 (keypad) | `func_A640` | reads KBCODE (STIMER, the write side of the same address, is never written) and ignores it while `D_052F` is below 2. A code whose low four bits are 9 starts a game: 5 tries, tune 0, `func_A170`, the five slots drawn empty (`func_B61A`). Code 3 toggles `D_0074` and ends the game in progress (`func_B69C`); codes 7 and 5 toggle `D_0699` (the speed) and `D_054E` (keypad or stick), each copied into the player's block; four codes set `D_054F` to -4, 4, -3 or 3 |
+| VKYBDI $0208 (keypad) | `func_A640` | reads KBCODE (STIMER, the write side of the same address, is never written) and takes it only when `D_052F` is 2 or more: the per-frame handler adds one to that byte each frame and this handler clears it, so it counts the frames since the last keypad interrupt. A code whose low four bits are 9 starts a game: 5 tries, tune 0, `func_A170`, the five slots drawn empty (`func_B61A`). Code 3 toggles `D_0074` and ends the game in progress (`func_B69C`); codes 7 and 5 toggle `D_0699` (the speed) and `D_054E` (keypad or stick), each copied into the player's block; four codes set `D_054F` to -4, 4, -3 or 3 |
 
 Most of the per-frame work happens in the deferred vertical blank, not in the main loop.
 
@@ -54,31 +56,66 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
 `func_ABA1` is one handler of 1,125 instructions with no call into it from elsewhere. What its parts show, by address:
 
 - **The chain.** It stores `func_A6DD`'s address into VDSLST ($AC63) before any branch can pass it.
-- **The rows.** Each of the nine rows has a delay counter at $36F1 onward. When one runs out ($AC72) it reloads from the
-  current player's delays (`D_0531` or `D_0561`, through the pointer `D_007A`), plus `D_0699` except for the seventh row. The
-  row's step from `D_053A` onward is then added to its scroll byte `D_0080` onward ($ACED), and the row's line address moves
-  by a character when the fine scroll leaves 0 to 3. A countdown of 61-frame steps (`D_0694`) replaces the first eight
-  delays with one of four sets at $BB38, chosen at random ($ABE3-$AC18). The fourth row's step also moves `D_0696`, the fifth
-  band's players 2 and 3 position ($ACCB).
-- **The move.** With `D_054E` set the move is the keypad's `D_054F`; otherwise it is read from the stick's two
-  potentiometer shadows by the player's controller number: -4 or 4 from the vertical one, -3 or 3 from the horizontal
-  ($ADC5-$ADF6). No move is taken while tune 4 plays (`D_069D` set, `D_069C` clear: $AD96).
+- **The rows.** The nine rows are numbered 0 to 8 from the top, the order of their scroll bytes `D_0080`-`D_0088`; rows
+  0 to 4 are the figure's bands 1 to 5 and rows 5 to 8 its bands 7 to 10. Each row has a delay counter at $36F1 onward.
+  When one runs out ($AC72) it reloads from the current player's delays (`D_0531` or `D_0561`, through the pointer
+  `D_007A`), plus `D_0699` except for row 6. The row's step from `D_053A` onward (1 or -1 at a game's start) is then
+  added to its scroll byte ($ACED), and the row's line address moves by a character when the fine scroll leaves 0 to 3,
+  wrapping over 48 characters. Row 6's step is rewritten each frame: 2 once the first change of delays has happened and
+  the speed is FAST, else 1 ($AC1A). The same step moves the figure while it stands in that row, one of rows 0 to 4,
+  with no vertical hop under way ($AC89), and the shapes on players 2 and 3 in rows 2 and 3 ($ACA9, $ACCB). A countdown
+  of 61-frame steps (`D_0694`) replaces the first eight delays with one of four sets at $BB38, chosen at random
+  ($ABE3-$AC18).
+- **The move.** Every third frame ($ADB0), with tries left and no hop under way, a move is read. With `D_054E` set it
+  is the keypad's `D_054F`. Otherwise it comes from the stick's two potentiometer shadows by the player's controller
+  number, -4 or 4 from the vertical one, -3 or 3 from the horizontal ($ADC5-$ADF6), and is taken only after a new press
+  of the trigger: `D_0530` must be 0, which a press after three frames up makes it ($ABA9), and each hop sets it again.
+  A move down is not taken with the figure at line $CE or lower ($AE1A), so it can go one row below its start line
+  $CD. A taken move sets `D_0686`, the hop under way: on that pass and the next three the figure moves by the move's
+  amount and is redrawn ($AEAE), 16 lines or 12 positions in all, then `D_0686` clears ($AEE9). A hop upward from above
+  line $CE adds 10 points ($AE3F). No move is read while tune 4 plays (`D_069D` set, `D_069C` clear: $AD96).
 - **The try.** `D_0691`, set to 120 by `func_A371`, loses one every 16 frames while tries remain ($B1AE); passing 0 sets
   `D_0689`, the lost try `func_A22D` acts on ($B180). With 20 left it sets `D_0525` to $30 ($B1CB). The other ways a try
   is lost depend on the figure's band, `D_3BBF` = (`D_0681` - $1B) / 16 ($AFFE), and all end at $B171:
   - band 0, the slots: the slot test below;
-  - bands 1 to 5, while `D_0686` is clear: `func_B629` reads the character under the figure ($B118). $00 or $0D loses
-    the try with `D_068A` set (the second sequence), as does $54-$59 while `D_22AF` is clear; $01 or $02 loses it
-    plainly; any other code is safe;
-  - band 6, with `D_0681` at $7D: the figure within 4 positions of players 2 and 3 at `D_0684` (which `func_A7D2` places),
-    the margin set by the sign of `D_0685` ($B13E);
+  - bands 1 to 5, between hops (`D_0686` clear): `func_B629` reads the character under the figure ($B118). $00 or
+    $0D, a gap, loses the try with `D_068A` set (the second sequence), as does $54-$59 while `D_22AF` is clear; $01 or
+    $02 loses it plainly; any other code is safe. `D_22AF` is not a state byte but the last line of glyph $55 in the
+    character set at $2000, which `func_A814` redraws with the eight animation steps of the shape $54-$59: only step
+    0, an empty shape held 20 frames of the 150-frame cycle, leaves it clear;
+  - band 3, with `D_0681` at $4D: the figure within 4 positions of players 2 and 3 at `D_0682` (which `func_A73C`
+    places), the margin set by the sign of `D_0683` ($AF78);
+  - band 6, with `D_0681` at $7D: the same test against `D_0684` (which `func_A7D2` places) and `D_0685` ($B13E);
   - bands 7 to 10: any of playfield colours 0-2 in collision with players 0 or 1 (P0PF, P1PF: $B163);
   - in any band: a horizontal position below $21 or from $D3 on, which also moves the figure to $E1 or $13 ($AFD2).
 - **The slots.** Through `func_B629` it reads the character at the figure's place and the next ($B010) and loses a try
-  unless one is an empty slot's $60, or when the character two on is $72. When the first characters of all five slots read the filled $67 ($B0D0), it starts tune 4 through
-  `func_A3CF`, sets `D_069D` and adds one to the round counter `D_0693`.
-- **The score.** The points of a frame (`D_068F`, `D_0690`) are added in decimal mode into the current block's bytes
-  +$0C to +$0E ($B244).
+  unless one is an empty slot's $60. The character two on says what the slot holds: $72 loses the try, and $6E sets
+  `D_068E` to 2 ($B037). The slot is then drawn filled (`func_B5CC`) and scores 50 points plus 5 for each unit left
+  on the clock `D_0691` ($B075-$B0CA). When the first characters of all five slots read the filled $67 ($B0D0), it
+  starts tune 4 through `func_A3CF`, sets `D_069D`, adds one to the round counter `D_0693` and $10 to the points' high
+  byte (1,000), and takes 10 from the block's byte +$10, the base of the `D_0694` countdown, while that is 6 or more.
+- **The slot object.** $6E and $72 come from an object the handler shows in the slots ($AF10). `func_A814` steps
+  `D_068C` down once every 240 frames. When it passes 0 with no object shown, a random empty slot gets four codes, from
+  $6E in rounds 0, 2 and 4 and from $72 in rounds 1 and 3 (`D_B6ED`+$441 by the round's low bit). At the next step
+  the slot is drawn empty again (`func_B5F3`), and the following object comes 5 to 8 steps later.
+- **The shapes on players 2 and 3.** Three display list interrupt handlers place players 2 and 3 for the rows after
+  them, so the pair shows three shapes below the slot row:
+  - `D_0682` (`func_A73C`), row 2: an 8-line shape at line $53 that `func_A814` animates, from one of two image sets
+    by the sign of `D_0683`. It starts at position $21 when the row's line has a run's $48 there ($B52E), then every
+    fourth frame steps one position, turning back where the next character is $00 ($B54D), and moves with the row.
+  - `D_0684` (`func_A7D2`), the unscrolled strip between rows 4 and 5 (band 6): the same shape at line $84, one
+    position every second frame in the direction of `D_0685` ($AC36), which is drawn from RANDOM whenever `D_0684`
+    is 0 ($AC2B).
+  - `D_0696` (`func_A7A5`), row 3: the figure's own 22-line image at line $5D (`func_B6AF`). It starts at $21 on a
+    run's $48 when its countdown `D_0697` of 16-frame steps is 0 ($B585), and moves with the row. The figure at line
+    $5D within 2 positions takes it ($AF9B): the shape goes, the figure takes its colour `D_0522`, `D_0697` restarts
+    at 100 to 115, and the next slot filled adds 2 to `D_068E` ($B057).
+
+  While a game is on and `D_069E` is clear, `D_0682` and `D_0684` are set to 0 each frame ($B51B). The first two shapes
+  thus appear only once the round has reached 2, or with no game on.
+- **The score.** The points of a frame (`D_068F`, `D_0690`: 10 for a hop upward, a slot's points) are added in decimal
+  mode into the current block's bytes +$0C to +$0E ($B244). Each 2 in `D_068E` adds 200 first ($B234), and a six-line
+  image at line 38 of players 2 and 3 then marks the slot for 120 frames (`D_0DA3`).
 - **The display.** It draws the two players' scores, those three bytes of each block, as six digits through `func_B659`
   ($B26A), the option words FAST or SLOW by `D_0699` and JOYSTICK or KEYPAD by `D_054E` ($B288), and six bytes into players 2 and 3 at line 38 ($B20E), and leaves through the BIOS at $FCB2.
 
@@ -126,5 +163,6 @@ The RAM keeps its systematic names (`include/ram.inc`) until a script-checked fa
 page gives (the round, the tries, the score, the options) are readings of the code, not names. The 2,320-byte block
 `D_B6ED` holds tables the code reads at many offsets (the row addresses at +$424, the player images at +$18A and +$261,
 the 18 bytes at +$3F7, the option words at +$3C3 and +$3CB); what the rest of it holds is not described here, and no
-code jumps into it. Not read in detail yet: what each row's characters show, what `D_0686`, `D_22AF`, `D_052F` and
-`D_069E` stand for, and what the slot test's $6E code leads to.
+code jumps into it. These pages give the character codes and what the code does with each; what the glyphs and the
+players' images draw is not read here. Also not read: which sound each tune index and each channel-4 effect is, and
+the two image sequences of the lost try (`D_B6ED`+$261, +$26B).
