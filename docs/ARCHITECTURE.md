@@ -19,15 +19,19 @@ IRQEN) and enters its main loop.
 
 ## The main loop
 
-`func_A0A6` loops forever. Each pass calls `func_A22D`, then compares $0693 with $3299. When they differ, it stores the
-new value (and counts at $069B when the value is 5 or more) and calls `func_A41A`, which redraws the playfield rows for
-that value from the row-address table at `D_B6ED`+$424. What $0693 counts is not known yet; that it selects the
-playfield `func_A41A` draws suggests a level or round number, unverified.
+`func_A0A6` loops forever. Each pass calls `func_A22D`, then compares the round counter `D_0693` with its copy
+`D_3299`. The per-frame handler adds one to `D_0693` when all five slots are filled (below). When the two differ, the
+loop keeps the new value (from 2 on also in `D_069E`); at 5 it adds a try (`inc D_069B`) and starts again at 0, so the
+counter runs 0 to 4. It then calls `func_A41A`, which redraws the playfield rows for that round from the row-address
+table at `D_B6ED`+$424; the display list interrupts take some of their colours from tables indexed by it too.
 
-`func_A22D` returns at once unless $0689 is set. When it is, it draws five frames into players 0 and 1 with pauses
-(`func_A3C5`), counts $069B down and then either exchanges the two state blocks that $0070 and $0072 point at (when
-$0074 is set) or resets through `func_A371`, or through `func_A3CF` and `func_B69C` when $069B reaches zero. The
-reading "a frog's death, a lives counter, two players' alternating state" fits the code, but no artifact confirms it.
+`D_069B` holds the tries: a game starts with 5 (the keypad handler, below), the round's wrap adds one, and `func_A814`
+draws one mark per try after the first. `func_A22D` returns at once unless `D_0689` is set, which every lost-try path
+of the per-frame handler does. It then draws five frames into players 0 and 1 with pauses (`func_A3C5`), from one of
+two sequences that `D_068A` picks, and takes one try. With `D_0074` set and tries left in the other block, it exchanges
+the two state blocks that `D_0070` and `D_0072` point at ($0600 and $0620: the tries, the round, the slots and more);
+otherwise, with tries left, it puts the figure back through `func_A371`; with none, it starts tune 2 (`func_A3CF`) and
+ends the game through `func_B69C`. `D_0074` is thus the two-player setting, the blocks the two players' states.
 
 `func_A170` resets the play state (the keypad handler calls it too) and is the routine that enables the display list
 and vertical blank interrupts (NMIEN $C0).
@@ -41,7 +45,7 @@ The copy table writes the vector table at $0200 (entry 6, from $BBE3). VIMIRQ an
 |---|---|---|
 | VVBLKD $0204 (deferred vertical blank) | `func_ABA1` | 2,566 bytes calling nine functions. It reads TRIG0, CONSOL, RANDOM and the collision registers; writes the player and missile positions, HSCROL and POKEY channel 4; stores to VDSLST; jumps to the BIOS at $FCB2 |
 | VDSLST $0206 (display list interrupt) | `func_A6DD` | waits on WSYNC and rewrites the playfield colours, CHBASE and two players' positions, then points the vector at the next handler (below) |
-| VKYBDI $0208 (keypad) | `func_A640` | reads KBCODE (STIMER, the write side of the same address, is never written); calls `func_A170`, `func_A3CF`, `func_B61A`, `func_B69C`; toggles $0074, $0699 and $054E on three codes and sets $054F to -4, 4, -3 or 3 on four |
+| VKYBDI $0208 (keypad) | `func_A640` | reads KBCODE (STIMER, the write side of the same address, is never written) and ignores it while `D_052F` is below 2. A code whose low four bits are 9 starts a game: 5 tries, tune 0, `func_A170`, the five slots drawn empty (`func_B61A`). Code 3 toggles `D_0074` and ends the game in progress (`func_B69C`); codes 7 and 5 toggle `D_0699` (the speed) and `D_054E` (keypad or stick), each copied into the player's block; four codes set `D_054F` to -4, 4, -3 or 3 |
 
 Most of the per-frame work happens in the deferred vertical blank, not in the main loop.
 
@@ -60,13 +64,23 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
   potentiometer shadows by the player's controller number: -4 or 4 from the vertical one, -3 or 3 from the horizontal
   ($ADC5-$ADF6). No move is taken while tune 4 plays (`D_069D` set, `D_069C` clear: $AD96).
 - **The try.** `D_0691`, set to 120 by `func_A371`, loses one every 16 frames while tries remain ($B1AE); passing 0 sets
-  `D_0689`, the lost try `func_A22D` acts on ($B180), as do a test of the collision registers P0PF and P1PF ($B167) and a
-  store at $AFE7 after the figure's second player is placed. With 20 left it sets `D_0525` to $30 ($B1CB).
-- **The slots.** Through `func_B629` it reads the character at the figure's place ($B010) and loses a try unless it is an
-  empty slot's $60. When the first characters of all five slots read the filled $67 ($B0D0), it starts tune 4 through
+  `D_0689`, the lost try `func_A22D` acts on ($B180). With 20 left it sets `D_0525` to $30 ($B1CB). The other ways a try
+  is lost depend on the figure's band, `D_3BBF` = (`D_0681` - $1B) / 16 ($AFFE), and all end at $B171:
+  - band 0, the slots: the slot test below;
+  - bands 1 to 5, while `D_0686` is clear: `func_B629` reads the character under the figure ($B118). $00 or $0D loses
+    the try with `D_068A` set (the second sequence), as does $54-$59 while `D_22AF` is clear; $01 or $02 loses it
+    plainly; any other code is safe;
+  - band 6, with `D_0681` at $7D: the figure within 4 positions of players 2 and 3 at `D_0684` (which `func_A7D2` places),
+    the margin set by the sign of `D_0685` ($B13E);
+  - bands 7 to 10: any of playfield colours 0-2 in collision with players 0 or 1 (P0PF, P1PF: $B163);
+  - in any band: a horizontal position below $21 or from $D3 on, which also moves the figure to $E1 or $13 ($AFD2).
+- **The slots.** Through `func_B629` it reads the character at the figure's place and the next ($B010) and loses a try
+  unless one is an empty slot's $60, or when the character two on is $72. When the first characters of all five slots read the filled $67 ($B0D0), it starts tune 4 through
   `func_A3CF`, sets `D_069D` and adds one to the round counter `D_0693`.
-- **The display.** It draws the two players' six-digit numbers through `func_B659` ($B26A), the option words FAST or SLOW and
-  JOYSTICK or KEYPAD ($B288), and six bytes into players 2 and 3 at line 38 ($B20E), and leaves through the BIOS at $FCB2.
+- **The score.** The points of a frame (`D_068F`, `D_0690`) are added in decimal mode into the current block's bytes
+  +$0C to +$0E ($B244).
+- **The display.** It draws the two players' scores, those three bytes of each block, as six digits through `func_B659`
+  ($B26A), the option words FAST or SLOW by `D_0699` and JOYSTICK or KEYPAD by `D_054E` ($B288), and six bytes into players 2 and 3 at line 38 ($B20E), and leaves through the BIOS at $FCB2.
 
 ### The display list interrupt chain
 
@@ -108,8 +122,9 @@ and positioned together (HPOSP0, and HPOSP1 8 to its right); players 2 and 3 get
 
 ## Not known yet
 
-The game's state machine and the meaning of its RAM variables are not known yet: the RAM keeps its systematic names
-(`include/ram.inc`) until a script-checked fact names a location. The 2,320-byte block `D_B6ED` holds tables the code
-reads at many offsets (the row addresses at +$424, the player images at +$18A and +$261, the 18 bytes at +$3F7); what
-the rest of it holds is not known, and no code jumps into it. Of the per-frame handler, what each row carries, which of
-its collisions lose a try and what fills a slot are not read in detail yet.
+The RAM keeps its systematic names (`include/ram.inc`) until a script-checked fact names a location; the meanings this
+page gives (the round, the tries, the score, the options) are readings of the code, not names. The 2,320-byte block
+`D_B6ED` holds tables the code reads at many offsets (the row addresses at +$424, the player images at +$18A and +$261,
+the 18 bytes at +$3F7, the option words at +$3C3 and +$3CB); what the rest of it holds is not described here, and no
+code jumps into it. Not read in detail yet: what each row's characters show, what `D_0686`, `D_22AF`, `D_052F` and
+`D_069E` stand for, and what the slot test's $6E code leads to.

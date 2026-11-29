@@ -8,4 +8,8 @@
 | shared tail | the 5-byte end of a DLI handler that stores VDSLST's high byte and returns from the interrupt (`func_A77C`, `func_AA37`) | `src/code_A0A6.s` |
 | deferred vertical blank | the game's per-frame interrupt handler, entered through VVBLKD ($0204): `func_ABA1` | `func_A000`'s copy table entry 6 |
 | player-missile graphics | the GTIA's four 8-pixel players and four missiles, drawn from the pages at PMBASE | `func_A0A6` (PMBASE $24, GRACTL) |
+| band | a stretch of 16 steps of the figure's vertical position that the per-frame handler tests the figure in, `D_3BBF` = (`D_0681` - $1B) / 16: 0 the slots, 1 to 5, 6, 7 to 10 | `func_ABA1` at $AFFE |
+| round | `D_0693`, one more each time all five slots are filled, 0 to 4; it picks the playfield `func_A41A` draws | `func_ABA1` at $B0CA, `func_A0A6`'s loop |
+| try | one of `D_069B`, 5 at a game's start; `D_0689` set means one is lost | `func_A640`, `func_A22D` |
+| state block | the bytes from $0600 or from $0620 that hold one player's tries, round, slots and score; `D_0070` points at the current one | `func_A170`, `func_A22D` |
 | systematic name | a name with no evidence: `func_<addr>`, `D_<addr>` for data and RAM | `include/ram.inc`, K1 §4 |
