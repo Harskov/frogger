@@ -25,20 +25,20 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 
 ## Progress
 
-**38 of 39 game functions are matched** (3,215 of 5,781 bytes of code, 55.61 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 39 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**39 of 39 game functions are matched** (5,781 of 5,781 bytes of code, 100.0 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 39 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
 | M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
-| M3 Platform boundary | current | 18/19 platform functions matched; PLATFORM.md present |
+| M3 Platform boundary | done | 19/19 platform functions matched; PLATFORM.md present |
 | M4 Core | done | 19/19 core functions matched; FORMATS.md present |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
-| M6 Complete | later | 38/39 game functions matched; check ok=True |
-| M7 Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-11-29T10:04:37Z) |
+| M6 Complete | done | 39/39 game functions matched; check ok=True |
+| M7 Documented | current | docs.py check on the tree as it stands: 1 gap(s), first: 1 matched function(s) without a purpose line: ['func_ABA1']; last recorded ok=True (2026-11-29T10:04:37Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 15; named types with two layouts: 0 |
-| M10 Designed | later | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=True; coverage current |
+| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 16; named types with two layouts: 0 |
+| M10 Designed | later | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=True; written at 38 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z; now 39 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
 

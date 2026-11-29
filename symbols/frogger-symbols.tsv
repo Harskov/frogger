@@ -18,7 +18,7 @@ func_B6AF	code_A0A6	function	matched	core	called from func_A170; it touches no a
 func_B6DC	code_B6DC	function	matched	core	called from func_A170, func_A371, func_AA9D; it touches no audio or display register
 func_A6DD	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_A77C	code_A0A6	function	matched	core	called from func_A6DD, func_A70D, func_A781; it touches no audio or display register
-func_ABA1	code_A0A6	function	asm	platform	its address is stored to the interrupt vector VVBLKD
+func_ABA1	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VVBLKD
 func_B5A7	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
 func_B629	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
 func_B659	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
