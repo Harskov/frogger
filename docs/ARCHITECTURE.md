@@ -101,12 +101,14 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
 - **The shapes on players 2 and 3.** Three display list interrupt handlers place players 2 and 3 for the rows after
   them, so the pair shows three shapes below the slot row:
   - `D_0682` (`func_A73C`), row 2: an 8-line shape at line $53 that `func_A814` animates, from one of two image sets
-    by the sign of `D_0683`. It starts at position $21 when the row's line has a run's $48 there ($B52E), then every
+    by the sign of `D_0683`. The shape is a wavy band with a thicker end, a snake (judged; "What the images draw",
+    below), and the two sets are mirror images, so the sign is the way it faces. It starts at position $21 when the row's line has a run's $48 there ($B52E), then every
     fourth frame steps one position, turning back where the next character is $00 ($B54D), and moves with the row.
   - `D_0684` (`func_A7D2`), the unscrolled strip between rows 4 and 5 (band 6): the same shape at line $84, one
     position every second frame in the direction of `D_0685` ($AC36), which is drawn from RANDOM whenever `D_0684`
     is 0 ($AC2B).
-  - `D_0696` (`func_A7A5`), row 3: the figure's own 22-line image at line $5D (`func_B6AF`). It starts at $21 on a
+  - `D_0696` (`func_A7A5`), row 3: the figure's own 22-line image at line $5D (`func_B6AF`), the one that faces up
+    at rest: a second frog (judged). It starts at $21 on a
     run's $48 when its countdown `D_0697` of 16-frame steps is 0 ($B585), and moves with the row. The figure at line
     $5D within 2 positions takes it ($AF9B): the shape goes, the figure takes its colour `D_0522`, `D_0697` restarts
     at 100 to 115, and the next slot filled adds 2 to `D_068E` ($B057).
@@ -115,7 +117,8 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
   thus appear only once the round has reached 2, or with no game on.
 - **The score.** The points of a frame (`D_068F`, `D_0690`: 10 for a hop upward, a slot's points) are added in decimal
   mode into the current block's bytes +$0C to +$0E ($B244). Each 2 in `D_068E` adds 200 first ($B234), and a six-line
-  image at line 38 of players 2 and 3 then marks the slot for 120 frames (`D_0DA3`).
+  image at line 38 of players 2 and 3 then marks the slot for 120 frames (`D_0DA3`). The image is three digits, 200
+  when `D_068E` is 2 and 400 otherwise (judged: "What the images draw", below).
 - **The display.** It draws the two players' scores, those three bytes of each block, as six digits through `func_B659`
   ($B26A), the option words FAST or SLOW by `D_0699` and JOYSTICK or KEYPAD by `D_054E` ($B288), and six bytes into players 2 and 3 at line 38 ($B20E), and leaves through the BIOS at $FCB2.
 
@@ -143,6 +146,8 @@ handler `func_AA9D` then steps both lists: each entry is two bytes, a frequency 
 volume falls by one each call while its count runs from 5 to 2, and channel 2's frequency is cleared below 4. An $FF
 frequency on channel 1 ends the sound: $069C and $069A are set, and while $069A is set the handler zeroes AUDC1-AUDC3;
 for index 4 it also calls `func_B6DC` and `func_B61A`. An $FF on channel 2 only stops that channel's stepping.
+The three tunes (a game's start, the last try lost, all five slots filled: 448, 256 and 384 frames) and the six
+effects that `func_ABA1` plays on channel 4 are described from their data in `audio.md`.
 
 ### Player-missile graphics
 
@@ -150,6 +155,31 @@ for index 4 it also calls `func_B6DC` and `func_B61A`. An $FF on channel 2 only 
 pages are $2400, $2500, $2600 and $2700 for players 0 to 3. Players 0 and 1 are drawn by `func_A22D` and `func_A371`
 and positioned together (HPOSP0, and HPOSP1 8 to its right); players 2 and 3 get the 22-byte image from `func_B6AF`
 (from row $5D) and their positions from the display list interrupt `func_A6DD`.
+
+#### What the images draw
+
+A player is 8 pixels wide, one bit a pixel. Players 0 and 1 stand side by side, as do players 2 and 3, so an image is
+16 pixels wide in two halves. The images are in `D_B6ED`. `func_A0A6` copies the 282 bytes from +$138 to `D_3020` with
+each byte's bits reversed, and a symmetric image takes its right half from that copy. The sizes, offsets and frame
+counts below are facts of the bytes; what a picture shows is a reading by eye, marked (judged), as in `core.md`.
+
+- **The figure** (22 lines, 10 to 12 of them with pixels): eight images, one at rest and one in the hop for each of
+  the four directions, chosen through the pointers at +$289 to +$2A0 ($AE56). They draw a frog seen from above, its
+  head toward the move, with two forelegs and two hind legs (judged). In the hop image the hind legs are stretched
+  out. A hop shows the hop image on its first three passes and the rest image on the fourth. The up and down images
+  are symmetric, and each is the other turned over; the left and right images are mirrors of each other.
+- **The lost try** (21 lines, five frames; `func_A22D` takes the pointers from +$261 and +$26B, the pauses from
+  +$252 and the colours from +$257). With `D_068A` set, four frames of single dots ranged around a small centre, each
+  frame wider than the one before, in one hue that grows brighter ($84, $88, $8A, $8E): a splash spreading (judged).
+  With `D_068A` clear, four frames of the frog's shape from above, each wider and taller than the one before, in
+  one hue that grows darker ($DC, $DA, $D8, $D4): the frog squashed flat (judged). Both end in the same fifth frame,
+  in colour $1E: a round shape with two holes above two crossed strokes, a skull and crossbones (judged).
+- **The 8-line shape** (+$343 and +$383, 64 bytes each: four frames of 8 lines for player 2, then four for player
+  3; a frame every 7 calls of `func_A814`). A wavy band whose bends move along it, with a thicker end that has a hole
+  in it: a snake with its head and eye (judged). In +$343 the thick end is at the right, and +$383 is its mirror.
+- **The slot marker** (six lines: +$3DB for player 3, +$3E1 or +$3E7 for player 2). Player 2's half is one of two
+  shapes and the left edge of a ring; player 3's half is the rest of that ring and a second ring. Together they
+  read as the numbers 200 and 400 (judged; the two shapes read as the digits 2 and 4).
 
 ## Subsystems
 
@@ -163,6 +193,10 @@ The RAM keeps its systematic names (`include/ram.inc`) until a script-checked fa
 page gives (the round, the tries, the score, the options) are readings of the code, not names. The 2,320-byte block
 `D_B6ED` holds tables the code reads at many offsets (the row addresses at +$424, the player images at +$18A and +$261,
 the 18 bytes at +$3F7, the option words at +$3C3 and +$3CB); what the rest of it holds is not described here, and no
-code jumps into it. These pages give the character codes and what the code does with each; what the glyphs and the
-players' images draw is not read here. Also not read: which sound each tune index and each channel-4 effect is, and
-the two image sequences of the lost try (`D_B6ED`+$261, +$26B).
+code jumps into it. What the rows' and slots' glyphs draw is described in `core.md` ("What the codes draw") and what
+the players' images draw above ("What the images draw"). Each reading of a picture there is a judgment, marked as
+one: no text or code in the cartridge names a shape, and nothing was seen on a screen, because the host runs no
+emulator. Not described: the two codes of the unscrolled strip, the tries' mark $0B and the other glyphs of the set
+at $1C00 below $05, and the 360 bytes of that set (codes $0E-$3A) that the start routine copies from the BIOS ROM at
+$F870, which this project does not hold. The tunes and the channel-4 effects are described in `audio.md` from their
+data: which melodies the tunes are and how any of it sounds are not known.

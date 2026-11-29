@@ -54,6 +54,35 @@ animation step of eight that leaves the shape empty. In rows 5 to 8 no character
 0 or 1 collide with playfield colours 0 to 2. `func_A814` animates $4E-$53 (three steps) and $54-$59 (eight) in the
 upper set and four glyphs of row 8's shape in the lower one.
 
+### What the codes draw
+
+The nine rows are ANTIC mode 4 lines (the display list's entries $54 and $D4), so a glyph is 4 pixels wide and 8 lines
+high, and a pixel takes the background or one of three playfield colours. The glyphs' bytes are in `D_B6ED`: the start
+routine copies the fixed ones into the two sets and `func_A814` copies the animated ones at each step. The sizes, the
+offsets and the step counts below are facts of the bytes. What a picture shows is a reading by eye, and every such
+reading is marked (judged).
+
+| Codes | Set | Bytes at `D_B6ED` | What they draw |
+|---|---|---|---|
+| $46-$49 over $4A-$4D | $2000 | +$5E8, 64 bytes | A long bar with rounded ends, its lower half the mirror of its upper half. The left end is in a second colour with a third inside it, and short dashes of that third colour lie along the bar. A log seen from the side, its cut end at the left (judged). The middle codes repeat to give the lengths 10, 18 and 8 |
+| $4E-$50 over $51-$53 | $2000 | +$2B3, +$2D7, +$2FB: three steps of 6 lines for each column | An oval with a chequered pattern, a small rounded part at its left end and two short strokes on each long side, which change place over the three steps; the lower half mirrors the upper. A turtle seen from above, head to the left, paddling (judged). Each triple is one of them |
+| $54-$56 over $57-$59 | $2000 | +$2A1, +$2C5, +$2E9, each 18 bytes before the table of $4E-$53: six pictures for the eight steps | Nothing, then a small centre with scattered dots, then a smaller oval with dots around it, then the three pictures of $4E-$53, and back through the two partial pictures. A turtle that goes under the water and comes up again (judged). The empty picture is the step in which these codes lose the try |
+| $5A-$5F $01 $02 over $03-$0A | $2000 | +$628 (the last line of $5C, then $5D-$5F), +$5B8 ($03-$08), +$31B to +$342 (two steps of 5 lines for $01, $02, $09 and $0A) | One body 32 pixels wide, thin at the left and thicker to the right, with two short stubs below it and dashes along it. Its right end has two pictures: an upper and a lower part held apart with a row of dots between them, and the two parts closed. A crocodile seen from the side, tail to the left, opening and closing its jaws (judged). $01 and $02, which lose the try, are the upper part of that end in both steps |
+| $5A-$5C over $5D-$5F | $1C00 | +$588, 48 bytes | A rounded body in one colour with a block of a second colour at each of its four corners and a third colour at both ends; the lower half mirrors the upper. A car seen from above, its wheels at the corners (judged). The picture does not show which way it faces |
+| $05-$07 over $08-$0A | $1C00 | +$520, 48 bytes | A body that narrows to a point at the right, with a bar across its left end and four blocks at its corners, the left pair larger. A racing car seen from above, nose to the right (judged) |
+| $54-$56 over $57-$59 | $1C00 | +$558, 48 bytes; +$315, six bytes for three steps of 6 frames | A solid body with a band of alternating stripes along its upper and lower edge, and at the right an open bracket joined to the body by a bar. The stripes shift at each step. A tracked vehicle seen from above with a blade at its right, a bulldozer, its tracks turning (judged) |
+
+The readings are consistent with the rows' steps: every shape with a front has it at the right where the row's step
+is positive (rows 0, 6 and 8) and at the left where it is -1 (the turtles of rows 1 and 4).
+
+The slot row's glyphs are in the set at $2000 too (+$628, codes $5D-$75). The empty slot's $60-$65 draw an opening in
+a speckled band of two colours, the texture of the row's fill $66: an alcove in a bank (judged). $60 and $67 are the
+same glyph under two codes, so only the code tells a filled slot from an empty one. The filled slot's $68-$6D put a
+small figure in the opening, two dots over a round body with a limb at each corner: a frog facing the viewer (judged).
+The slot object's four codes from $6E draw a small shape in three colours with a wider part on each side of a narrow
+middle: a winged insect, a fly (judged). The four from $72 draw a wedge that opens into an upper and a lower arm
+toward the upper right: an animal's head with open jaws, a crocodile's (judged).
+
 ## Functions
 
 - `func_A22D`: called each pass of the main loop (`func_A0A6`); calls `func_A371`, `func_A3C5`, `func_A3CF`,
@@ -69,8 +98,9 @@ upper set and four glyphs of row 8's shape in the lower one.
 - `func_A7D0`: 2 bytes, a branch to `func_A77C`: `func_A7A5` falls into it, and `func_A7D2` branches to it because
   `func_A77C` is 152 bytes behind its own branch, past a branch's reach.
 - `func_AA37`: 5 bytes, the same tail for handlers 8 to 12 (`func_A9F1` to `func_AA84`), out of `func_A77C`'s range.
-- `func_AB8E`: 19 bytes, called only from `func_AA9D`; returns A plus A/2 times $2873, probably a sound's note length
-  scaled for that sound (unverified).
+- `func_AB8E`: 19 bytes, called only from `func_AA9D`, for each entry of a tune's two lists; returns A plus `D_2873`
+  times A/2. It turns a note's length into frames by the tune's factor: every length in the lists is even, so a unit
+  is 3.5, 2 or 3 frames (`audio.md`, "The three tunes").
 - `func_B5A7`, `func_B629`, `func_B659`: called only from the vertical blank `func_ABA1`.
 - `func_B5CC`, `func_B5F3`: called from `func_A22D` and `func_ABA1` (`func_B5F3` also from `func_B61A`).
 - `func_B61A`: called from `func_A0A6`, `func_A640` and `func_AA9D`; calls `func_B5F3`.
