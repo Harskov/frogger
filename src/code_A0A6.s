@@ -948,8 +948,39 @@ func_A7A5:
         lda     D_050D
         sta     COLPF1
         lda     #>func_A7D2
-; @reference func_A7D0
-; @reference func_A7D2
+; a relay to the shared tail func_A77C: func_A7A5 falls through into it, and func_A7D2's own branch would land 152 bytes
+; back, past a branch's reach
+func_A7D0:
+        bne     func_A77C
+; sixth handler: its band is scrolled by D_0084 and takes playfield colours 0 and 2 from tables indexed by D_0693;
+; players 2 and 3 move to D_0684 in colour D_0521. X is kept in D_199B; the next handler is func_A814, its high byte
+; passed through func_A7D0 to the shared tail
+func_A7D2:
+        pha
+        lda     #<func_A814
+        sta     VDSLST
+        lda     D_0084
+        sta     WSYNC
+        sta     HSCROL
+        lda     D_050E
+        sta     COLPF1
+        stx     D_199B
+        ldx     D_0693
+        lda     D_04F6,x
+        sta     COLPF0
+        lda     D_04F1,x
+        sta     COLPF2
+        ldx     D_199B
+        lda     D_0684
+        sta     HPOSP2
+        clc
+        adc     #$08
+        sta     HPOSP3
+        lda     D_0521
+        sta     COLPM2
+        sta     COLPM3
+        lda     #>func_A814
+        bne     func_A7D0
 ; seventh handler: the character set at $1C00 from its line, one mark per try after the first (D_069B) at D_101D, and six
 ; countdowns: D_068C steps once every 240 calls, the others cycle animation frames into glyphs of both character sets and
 ; into players 2 and 3. Keeps X and Y itself, since the interrupt saved only A
@@ -1263,7 +1294,122 @@ func_AA84:
         sta     VDSLST
         lda     #>func_AA9D
         bne     func_AA37
-; @reference func_AA9D
+; last handler (no next vector): playfield colours 3 and 2, then channels 1 and 2 step through the frequency and length
+; pairs at D_00E0 and D_00E2 (func_A3CF); unless a length had its top bit set, channel 1 fades while its count runs 5 to 2
+; and channel 2 goes quiet below 4. $FF on channel 1 sets D_069C and D_069A (silence), at index 4 calling func_B6DC, func_B61A
+func_AA9D:
+        pha
+        lda     D_0523
+        sta     WSYNC
+        sta     COLPF3
+        lda     D_0524
+        sta     COLPF2
+        sty     D_296B
+        stx     D_296C
+        lda     D_069A
+        beq     @L_AAC6
+        lda     #$00
+        sta     AUDC1
+        sta     AUDC2
+        sta     AUDC3
+        jmp     @L_AB86
+@L_AAC6:
+        lda     #$A3
+        sta     AUDC2
+        dec     D_296D
+        lda     D_296D
+        bne     @L_AB10
+        ldy     #$00
+        sty     D_2971
+        lda     (D_00E0),y
+        cmp     #$FF
+        bne     @L_AAE1
+        jmp     @L_AB71
+@L_AAE1:
+        sta     AUDF1
+        iny
+        lda     (D_00E0),y
+        bpl     @L_AAF2
+        and     #$7F
+        pha
+        lda     #$01
+        sta     D_2971
+        pla
+@L_AAF2:
+        jsr     func_AB8E
+        sta     D_296D
+        lda     #$A5
+        sta     D_296F
+        sta     AUDC1
+        lda     D_00E0
+        clc
+        adc     #$02
+        sta     D_00E0
+        lda     D_00E1
+        adc     #$00
+        sta     D_00E1
+        jmp     @L_AB26
+@L_AB10:
+        cmp     #$06
+        bcs     @L_AB26
+        cmp     #$02
+        bcc     @L_AB26
+        lda     D_2971
+        bne     @L_AB26
+        dec     D_296F
+        lda     D_296F
+        sta     AUDC1
+@L_AB26:
+        dec     D_296E
+        lda     D_296E
+        bne     @L_AB60
+        ldy     #$00
+        sty     D_2972
+        lda     (D_00E2),y
+        cmp     #$FF
+        beq     @L_AB86
+        sta     AUDF2
+        iny
+        lda     (D_00E2),y
+        bpl     @L_AB4A
+        and     #$7F
+        pha
+        lda     #$01
+        sta     D_2972
+        pla
+@L_AB4A:
+        jsr     func_AB8E
+        sta     D_296E
+        lda     D_00E2
+        clc
+        adc     #$02
+        sta     D_00E2
+        lda     D_00E3
+        adc     #$00
+        sta     D_00E3
+        jmp     @L_AB86
+@L_AB60:
+        cmp     #$04
+        bcs     @L_AB86
+        lda     D_2972
+        bne     @L_AB86
+        lda     #$00
+        sta     AUDF2
+        jmp     @L_AB86
+@L_AB71:
+        lda     #$01
+        sta     D_069C
+        sta     D_069A
+        ldy     D_2974
+        cpy     #$04
+        bne     @L_AB86
+        jsr     func_B6DC
+        jsr     func_B61A
+@L_AB86:
+        ldy     D_296B
+        ldx     D_296C
+        pla
+        rti
 ; returns A plus A/2 times D_2873, the factor func_A3CF sets for each sound (5, 2 or 4); probably a note's length
 ; scaled for the sound being played
 func_AB8E:

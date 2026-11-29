@@ -25,20 +25,20 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 
 ## Progress
 
-**35 of 39 game functions are matched** (2,906 of 5,781 bytes of code, 50.27 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 39 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**38 of 39 game functions are matched** (3,215 of 5,781 bytes of code, 55.61 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 39 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
 | M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
-| M3 Platform boundary | current | 16/19 platform functions matched; PLATFORM.md present |
-| M4 Core | later | 18/19 core functions matched; FORMATS.md present |
+| M3 Platform boundary | current | 18/19 platform functions matched; PLATFORM.md present |
+| M4 Core | done | 19/19 core functions matched; FORMATS.md present |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
-| M6 Complete | later | 35/39 game functions matched; check ok=True |
-| M7 Documented | later | docs.py check on the tree as it stands: 9 gap(s), first: 12 matched function(s) without a purpose line: ['func_A70D', 'func_A73C', 'func_A781', 'func_A7A5', 'func_A814']; last recorded ok=False (2026-11-26T08:19:31Z) |
+| M6 Complete | later | 38/39 game functions matched; check ok=True |
+| M7 Documented | later | docs.py check on the tree as it stands: 10 gap(s), first: 15 matched function(s) without a purpose line: ['func_A70D', 'func_A73C', 'func_A781', 'func_A7A5', 'func_A7D0']; last recorded ok=False (2026-11-26T08:19:31Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 12; named types with two layouts: 0 |
-| M10 Designed | later | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=True; written at 23 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z; now 35 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z |
+| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 15; named types with two layouts: 0 |
+| M10 Designed | later | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=False; check stale: the facts, the tables' config or gdd.py changed since it ran, and the document fails the check now; written at 23 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z; now 38 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
 

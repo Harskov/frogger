@@ -27,8 +27,8 @@ func_A70D	code_A0A6	function	matched	platform	its address is stored to the inter
 func_A73C	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_A781	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_A7A5	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_A7D0	code_A0A6	function	asm	core	called from func_A7D2; it touches no audio or display register
-func_A7D2	code_A0A6	function	asm	platform	its address is stored to the interrupt vector VDSLST
+func_A7D0	code_A0A6	function	matched	core	called from func_A7D2; it touches no audio or display register
+func_A7D2	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_A814	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_A9F1	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_AA37	code_A0A6	function	matched	core	called from func_A9F1, func_AA3C, func_AA60; it touches no audio or display register
@@ -36,5 +36,5 @@ func_AA15	code_A0A6	function	matched	platform	its address is stored to the inter
 func_AA3C	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_AA60	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_AA84	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_AA9D	code_A0A6	function	asm	platform	its address is stored to the interrupt vector VDSLST
+func_AA9D	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_AB8E	code_A0A6	function	matched	core	called from func_AA9D; it touches no audio or display register
