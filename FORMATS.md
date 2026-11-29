@@ -1,7 +1,7 @@
 # Formats
 
-What the code reads and writes, from the traced code and the 23 matched functions (`docs/functions.tsv`). Each
-section says what the code shows and what is not known.
+What the code reads and writes, from the matched source in `src/` (each function's purpose line is in
+`docs/functions.tsv`). Each section says what the code shows and what is not known.
 
 ## Save data
 
@@ -11,13 +11,22 @@ survives a power-off.
 
 ## Level data
 
-Partly known. The only block the code reads at many offsets is `D_B6ED` (2,320 bytes: `func_A170`, `func_A22D`,
-`func_A371`, `func_A3CF`, `func_A41A`, `func_B629`, `func_B6AF`, `func_ABA1`). What the matched `func_A41A` shows:
-for the value in $0693 it fills nine rows of screen memory, two lines $60 apart, at the addresses of the row table at
-`D_B6ED`+$424; per row the RAM tables $333B, $3327, $3313, $331D and $3331 (the 507 bytes the copy table's entry 12
-puts at $3313) give the gap, the run count and the run length, and the runs are copied from the pointers at $33E5 and
-$33F7. So a playfield is these per-row run descriptions selected by $0693, not a stored screen image. Whether $0693
-is a level number, and what the runs draw, is not known yet.
+Each of the five rounds (`D_0693`, 0 to 4, one more each time the five slots are filled: `docs/ARCHITECTURE.md`, "The
+main loop") has its own playfield, and a playfield is a description of runs, not a stored screen image. The copy
+table's entry 12 puts 507 bytes from `D_B6ED`+$6F1 at $3313. There five tables of five pointers, one per round, at
+$3313, $331D, $3327, $3331 and $333B, each point at nine bytes, one per row in the order of the row address table
+(the bottom row first): the length of a run, the length of a different last run (0 for none), the count of runs, the
+gap between runs and the first gap. The pointers at $33E5 and $33F7 give each row's codes for its first and second
+line, those at $3409 and $341B the last run's. `func_A41A` writes the nine rows from them at the addresses of
+`D_B6ED`+$424, two lines $60 apart, puts $0D at an end of some gaps through `func_A5DD` and repeats each line's first 48
+bytes after it, as the scroll wraps over 48 characters. What each row holds in each round is the table in
+`docs/core.md` ("The rows").
+
+The rest of what a round changes is not in these tables: the slot object's codes by the round's low bit
+(`D_B6ED`+$441), the strip's colour by the round (`D_04FB`-`D_04FF`, from the colours at +$46B) and, from round 2 on,
+the two shapes on players 2 and 3 that `D_069E` lets appear. The rows' delays and steps at a game's start are the 18
+bytes at +$3F7; four further sets of eight delays at +$44B replace them as the game goes on (`docs/ARCHITECTURE.md`,
+"The per-frame handler").
 
 ## Asset formats
 
@@ -25,15 +34,64 @@ is a level number, and what the runs draw, is not known yet.
   each start from their own; later entries continue where the previous copy ended), then 14 destination words at +6
   and 14 length words at +$22. Each entry copies length+1 bytes. Entry 0 does not advance its source, so it fills
   $0100-$3FFF with one byte. A zero length word ends the table.
-- What the table copies: 360 bytes from the BIOS at $F870 to $1C70 (entry 1); 76 bytes from $BB8D to $0700, the
-  address `func_A0A6` gives the display-list shadow SDLSTL/SDLSTH (entry 2); 10 bytes to the interrupt vectors at $0200
-  (entry 6); and smaller runs to $179A, $17B2, $17BD, $1C08, $1EA0, $2018, $2230, $22E7, $3313 and $0BA0.
+- What the table copies: 360 bytes from the BIOS ROM at $F870 to $1C70 (entry 1), which this project does not hold,
+  and 13 runs from `D_B6ED` (the table below): the display list to $0700, the address `func_A0A6` gives the
+  display-list shadow SDLSTL/SDLSTH; the interrupt vectors to $0200; the words TIME, 1UP and 2UP into the status
+  lines; glyphs into the character sets at $1C00 and $2000; the rows' tables to $3313; four bytes to $0BA0.
 - Graphics: player-missile graphics at PMBASE $24 with single-line resolution (the DMA shadow $0007 set to $3E by
-  `func_A0A6`), so players 0 to 3 are the pages $2400-$2700. A 22-byte player image is stored in two halves,
-  `D_B6ED`+$18A and $3072, read backward (`func_A371`, `func_B6AF`); five 21-byte frames for players 0 and 1 are
-  pointed to by the tables at `D_B6ED`+$261 and +$26B (`func_A22D`). The character set base is rewritten per display
-  list interrupt (CHBASE: $2000 in `func_A6DD`; `func_A814` too). The screen lines are 40 bytes wide as far as
-  `func_B5CC` and `func_B5F3` show (their second row is 40 bytes on); the character shapes are not known yet.
+  `func_A0A6`), so players 0 to 3 are the pages $2400-$2700; a player image is a column of bytes, one a line. Two
+  character sets of 128 glyphs of 8 bytes, at $2000 for the slot row and rows 0 to 4 and at $1C00 below (CHBASE,
+  written by `func_A6DD` and `func_A814`). The screen is ANTIC mode 2, 4 and 6 lines from the display list
+  (`docs/ARCHITECTURE.md`, "The screen"). What the images and glyphs draw: `docs/ARCHITECTURE.md` ("What the images
+  draw") and `docs/core.md` ("What the codes draw").
+
+### The block `D_B6ED`
+
+The 2,320 bytes from $B6ED to the header's last byte $BFFC hold every table of the game. The spans below follow one
+another with no gap; an offset is from $B6ED.
+
+| Offset | Bytes | What they hold | Read by |
+|---|---|---|---|
+| +$000 | 12 | the three tunes' list pointers: channel 1's at +0, +2 and +4, channel 2's at +6, +8 and +$A | `func_A3CF` |
+| +$00C | 300 | the tunes' lists, pairs of a frequency and a length (`docs/audio.md`) | `func_AA9D` |
+| +$138 | 282 | the players' images; `func_A0A6` copies them bit-reversed to $3020, and +$18A is the figure's 22 lines at rest | `func_A0A6`, `func_A22D`, `func_A371`, `func_ABA1`, `func_B6AF` |
+| +$252 | 5 | the lost try's five pauses | `func_A22D` |
+| +$257 | 10 | its colours, five for each of the two sequences | `func_A22D` |
+| +$261 | 40 | its frame pointers: five for player 0 at +$261 and five for player 1 at +$26B, then the same for the other sequence | `func_A22D` |
+| +$289 | 24 | the pointers to the halves of the figure's images, at rest and in the hop (`docs/ARCHITECTURE.md`, "What the images draw") | `func_ABA1` |
+| +$2A1 | 108 | the turtles' and the diving turtles' glyph pictures: three columns of 36 bytes (+$2A1, +$2C5, +$2E9), six pictures of 6 lines each | `func_A814` |
+| +$30D | 8 | the offsets of the dive's eight steps into those columns (0, 6, 12, 18, 24, 30, 12, 6); the turtles take the first three | `func_A814` |
+| +$315 | 6 | the bulldozer's tracks, three steps of two bytes | `func_A814` |
+| +$31B | 40 | the crocodile's jaws: two steps of 5 lines for each of $01, $02, $09 and $0A | `func_A814` |
+| +$343 | 128 | the 8-line shape on players 2 and 3: four frames for each player, facing one way at +$343 and the other at +$383 | `func_A814` |
+| +$3C3 | 24 | the option words, 8 codes each: FAST and SLOW with their letters in reverse order, then KEYPAD and JOYSTICK | `func_ABA1` |
+| +$3DB | 18 | the slot marker: 6 lines for player 3, two shapes of 6 lines for player 2 | `func_ABA1` |
+| +$3ED | 10 | two tables of five for a channel-4 effect (`docs/audio.md`) | `func_ABA1` |
+| +$3F7 | 18 | the rows' nine delays and nine steps at a game's start | `func_A170` |
+| +$409 | 9 | for each row 0 to 8, the low byte of the place in the display list ($07xx) of its first line's address | `func_ABA1` |
+| +$412 | 18 | for each row, the low bytes (+$412) and high bytes (+$41B) of its first line's start ($1078 for row 0), the base within 48 characters of which the scroll's wrap keeps the line's address | `func_ABA1` |
+| +$424 | 18 | the rows' first-line addresses, the bottom row first | `func_A41A` |
+| +$436 | 11 | for each band 0 to 10, the low byte of the place in the display list of a line address of that band | `func_B629` |
+| +$441 | 2 | the slot object's first codes, $6E and $72 | `func_ABA1` |
+| +$443 | 8 | the frames of the diving turtles' eight steps (20, 20, 20, 10, 20, 20, 20, 20); the turtles' three steps read +$446 to +$448 (10, 20, 20) | `func_A814` |
+| +$44B | 32 | four sets of eight row delays, one chosen at random | `func_ABA1` |
+| +$46B | 50 | the colours the display list handlers read, copied to $04F1-$0522 each frame; while the BIOS's attract counter ATRACT has its top bit set each is EORed with the clock RTCLOK and ANDed with $F6, which keeps it dim | `func_ABA1` |
+| +$49D | 3 | no code reads them | |
+| +$4A0 | 76 | the display list, to $0700 | `func_A000` (the copy table) |
+| +$4EC | 10 | TIME, 1UP and 2UP in the status lines' codes, to $179A, $17B2 and $17BD | `func_A000` |
+| +$4F6 | 10 | the interrupt vectors, to $0200 | `func_A000` |
+| +$500 | 88 | glyphs $01-$0B of the set at $1C00, to $1C08 | `func_A000` |
+| +$558 | 96 | glyphs $54-$5F of the set at $1C00, to $1EA0 | `func_A000` |
+| +$5B8 | 48 | glyphs $03-$08 of the set at $2000, to $2018 | `func_A000` |
+| +$5E8 | 64 | glyphs $46-$4D of the set at $2000, to $2230 | `func_A000` |
+| +$628 | 201 | the last line of glyph $5C and glyphs $5D-$75 of the set at $2000, to $22E7 | `func_A000` |
+| +$6F1 | 507 | the rows' tables for the five rounds, to $3313 ("Level data") | `func_A000` |
+| +$8EC | 4 | the start values of four channel-4 bytes, to $0BA0 | `func_A000` |
+| +$8F0 | 32 | an ASCII line no code reads, `@1983 PARKER BROS BYRD KRANISHAJ` | |
+
+The ASCII line's last 21 bytes stand where the header keeps the cartridge's name ($BFE8-$BFFB) and the decade
+($BFFC). The $FF at $BFFD marks the cartridge diagnostic, so the BIOS starts it without the title screen that would
+show the name.
 
 ## Evidence
 
@@ -42,3 +100,6 @@ is a level number, and what the runs draw, is not known yet.
 - The stores and registers: the matched source of `func_A0A6`, `func_A6DD` and `func_A41A` in `src/code_A0A6.s`.
 - The row fill, the player images and the shapes: the matched source `src/code_A0A6.s` (`func_A41A`, `func_A22D`,
   `func_A371`, `func_B6AF`, `func_B5CC`, `func_B5F3`).
+- The block's spans: each `D_B6ED+$<offset>` operand in `src/code_A0A6.s`, and the copy table's sources, which run on
+  through `D_B6ED` from +$4A0; the header's bytes: `src/data/D_BFFD.s` and the cartridge header's layout (the name at $BFE8, the decade and year at $BFFC and $BFFD, the
+  start vector at $BFFE).
