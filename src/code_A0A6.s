@@ -199,9 +199,9 @@ func_A170:
         sta     NMIEN
         jsr     func_B6DC
         rts
-; probably the frog's death: five frames from the tables at D_B6ED+$261/$26B (the half D_068A picks) go into players
-; 0 and 1 at row D_0681 with their colours, then D_069B is counted down; when D_0074 is set and the other block's first
-; byte is nonzero, the two state blocks at D_0070/D_0072 are exchanged, else func_A3CF and func_B69C run at zero
+; the lost try, once the per-frame handler has set D_0689: five frames from D_B6ED+$261/$26B (the sequence D_068A
+; picks) into players 0 and 1 with func_A3C5 pauses, then one of the tries D_069B taken; two players (D_0074) with tries
+; left in the other block: the state blocks at D_0070/D_0072 are exchanged; else func_A371, or at none tune 2 and func_B69C
 func_A22D:
         lda     D_0689
         bne     @L_A233
@@ -459,7 +459,7 @@ func_A3CF:
         rts
 ; fills nine rows, two lines $60 apart from the addresses in the table at D_B6ED+$424: for D_0693, the tables at D_333B,
 ; D_3327, D_3313, D_331D and D_3331 give each row's gap, run count and run length, copied from the D_33E5/D_33F7 pointers
-; with func_A5DD between runs; then every line's first 48 bytes are repeated after it (probably for a wrap-around scroll)
+; with func_A5DD between runs; every line's first 48 bytes are repeated after it, as the scroll wraps over 48 characters
 func_A41A:
         lda     #$08
         sta     D_0FF7
@@ -1411,8 +1411,8 @@ func_AA9D:
         ldx     D_296C
         pla
         rti
-; returns A plus A/2 times D_2873, the factor func_A3CF sets for each sound (5, 2 or 4); probably a note's length
-; scaled for the sound being played
+; returns A plus A/2 times D_2873: a note's length turned into frames by the factor func_A3CF sets for the tune
+; (5, 2 or 4)
 func_AB8E:
         tay
         lsr     a
@@ -2694,9 +2694,9 @@ func_ABA1:
 @L_B5A1:
         sta     HITCLR
         jmp     $FCB2
-; looks up a byte through a two-level table: A selects a pointer stored in page $07, and the index into the table it
-; points to is (X - $19 - D_0080[Y]) / 4, Y being kept in D_37DF while the pointer is read; probably a screen column
-; converted to a cell
+; reads the character at horizontal position X in a screen line: A is the low byte of the line's address operand in the
+; display list (page $07), and the index is (X - $19 - D_0080[Y]) / 4, D_0080[Y] the row's fine scroll; Y is kept in
+; D_37DF while the pointer is read
 func_B5A7:
         sty     D_37DF
         sta     D_009C
@@ -2719,8 +2719,8 @@ func_B5A7:
         tay
         lda     (D_009A),y
         rts
-; stores the codes $67-$69 at (D_00D4)+Y, then $6A-$6D 40 bytes further on (Y+2+$26),
-; probably one row below on a 40-byte-wide screen; Y is left at the last byte written
+; draws a filled slot: the codes $67-$69 at (D_00D4)+Y on the slot row's first line, then $6A-$6D 40 bytes on
+; (Y+2+$26), on its second; Y is left at the last byte written
 func_B5CC:
         lda     #$67
         sta     (D_00D4),y
@@ -2746,8 +2746,8 @@ func_B5CC:
         lda     #$6D
         sta     (D_00D4),y
         rts
-; writes a 4-byte pattern at offset X: the codes $60-$63 at D_102A, and $64, $00, $00, $65 40 bytes further on at D_1052,
-; probably a frame one row below on a 40-byte-wide screen; func_B61A calls it for X = 0, 8, 16, 24, 32
+; draws an empty slot at offset X: the codes $60-$63 at D_102A on the slot row's first line, and $64, $00, $00, $65
+; 40 bytes on at D_1052, on its second; func_B61A calls it for the five slots, X = 0, 8, 16, 24, 32
 func_B5F3:
         lda     #$60
         sta     D_102A,x
@@ -2776,8 +2776,9 @@ func_B61A:
         cmp     #$21
         bcc     @L_B61C
         rts
-; reads a byte from a table found through two pointers: the low byte of the first comes from a table indexed by D_3BBF, its high byte is $07
-; the byte's index is (D_0680 - D_3BC2 - D_0080[D_3BBF-1]) / 4; returns with Z set when the byte is $00 or $0D, game meaning unknown
+; reads the character under the figure in its band's screen line: the line's address operand in the display list
+; (page $07) through D_B6ED+$436 indexed by the band D_3BBF, at (D_0680 - D_3BC2 - D_0080[D_3BBF-1]) / 4; returns with
+; Z set when the byte is $00 or $0D, a gap
 func_B629:
         lda     D_3BBF
         tax
@@ -2806,9 +2807,8 @@ func_B629:
         cmp     #$0D
 @L_B658:
         rts
-; writes the three BCD bytes at (D_0076)+$0E down to +$0C as six digit codes at D_1700+X, each nibble plus D_007C;
-; leading zero nibbles are stored as $00 (probably blank), and when all six are zero the last becomes D_007C alone;
-; probably a score or counter shown with its leading zeros suppressed
+; writes a player's score, the three BCD bytes at (D_0076)+$0E down to +$0C, as six digit codes at D_1700+X, each
+; nibble plus D_007C; leading zero nibbles are stored as $00, and when all six are zero the last becomes D_007C alone
 func_B659:
         ldy     #$0E
 @L_B65B:
@@ -2853,7 +2853,8 @@ func_B659:
         bne     @L_B67C
 @L_B69B:
         rts
-; clears a group of state variables, then calls func_A371; purpose of the variables unknown
+; ends a game: clears the tries D_069B, each player block's saved tries (D_0600, D_0620), D_0078 (which func_A371
+; tests before drawing the figure) and D_0070, the pointer back to the first block, then calls func_A371
 func_B69C:
         lda     #$00
         sta     D_0600
