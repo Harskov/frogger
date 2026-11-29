@@ -15,5 +15,8 @@
 | slot object | the four codes from $6E or $72 shown in an empty slot for one 240-frame step | `func_ABA1` at $AF10 |
 | round | `D_0693`, one more each time all five slots are filled, 0 to 4; it picks the playfield `func_A41A` draws | `func_ABA1` at $B0CA, `func_A0A6`'s loop |
 | try | one of `D_069B`, 5 at a game's start; `D_0689` set means one is lost | `func_A640`, `func_A22D` |
+| clock | `D_0691`, 120 units at the start of a try, one fewer every 16 frames; drawn as the bar after TIME, one pixel a unit | `func_ABA1` at $B180-$B209 |
+| strip | the two unscrolled mode 6 lines between rows 4 and 5 (band 6), filled with the glyphs $03 and $04 | `func_A0A6`, the display list at $0700 |
+| status lines | the two mode 6 lines at the bottom: TIME and the clock's bar, then 1UP, 2UP and the two scores | the display list at $0700, `func_B659` |
 | state block | the bytes from $0600 or from $0620 that hold one player's tries, round, slots and score; `D_0070` points at the current one | `func_A170`, `func_A22D` |
-| systematic name | a name with no evidence: `func_<addr>`, `D_<addr>` for data and RAM | `include/ram.inc`, K1 §4 |
+| systematic name | a name with no evidence: `func_<addr>`, `D_<addr>` for data and RAM | `include/ram.inc` |

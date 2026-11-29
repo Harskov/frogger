@@ -27,8 +27,8 @@ The groups the code shows:
 
 ## The rows
 
-`func_A41A` draws the nine rows from the bottom up (its counter `D_0FF7` runs 8 to 0 over the address table at
-`D_B6ED`+$424, which lists the bottom row first). Rows are numbered here 0 to 8 from the top, the order of their scroll
+`func_A41A` draws the nine rows from the top down (its counter `D_0FF7` runs 8 to 0 over the address table at
+`D_B6ED`+$424, which lists the bottom row first, so entry 8, row 0's $1078, comes first). Rows are numbered here 0 to 8 from the top, the order of their scroll
 bytes `D_0080`-`D_0088`. Each is two lines of 48 characters: a first gap, then runs with gaps between, their counts and
 lengths taken per round from the tables at `D_3313`-`D_333B`. A gap is $00. In rows 0 to 4 `func_A5DD` puts the
 code $0D at one end of each gap after the first; `func_B629` treats it as $00, and nothing writes a glyph for it.
