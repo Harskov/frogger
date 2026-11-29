@@ -24,8 +24,10 @@ up the display hardware. Each label's evidence is in `docs/functions.tsv`; the r
 - `func_AA9D`: the last handler, 241 bytes. It stores no vector; after COLPF3 and COLPF2 it plays the sound on POKEY's
   channels 1 and 2 (`ARCHITECTURE.md`, "Sound"), calling `func_AB8E`, and `func_B6DC` and `func_B61A` when a sound
   with index 4 ends.
-- `func_ABA1`: the deferred vertical blank (VVBLKD), 2,566 bytes: the bulk of the per-frame work, still the original's
-  bytes in the source.
+- `func_ABA1`: the deferred vertical blank (VVBLKD), 2,566 bytes: the bulk of the per-frame work (`ARCHITECTURE.md`, "The
+  per-frame handler"). It reads TRIG0, CONSOL, RANDOM, the potentiometer shadows and the collision registers, writes the
+  player and missile positions and POKEY channel 4, restarts the display list interrupt chain and leaves through the BIOS
+  at $FCB2.
 
 Each function's purpose line is in `docs/functions.tsv`.
 

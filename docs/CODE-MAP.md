@@ -31,7 +31,7 @@
 | `func_AA84` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | matched | platform |
 | `func_AA9D` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | matched | platform |
 | `func_AB8E` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | matched | core |
-| `func_ABA1` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | asm | platform |
+| `func_ABA1` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | matched | platform |
 | `func_B5A7` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | matched | core |
 | `func_B5CC` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | matched | core |
 | `func_B5F3` | `src/code_A0A6.s` | code_A0A6 | code_A0A6 | matched | core |

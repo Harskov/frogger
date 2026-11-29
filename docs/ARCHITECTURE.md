@@ -3,8 +3,7 @@
 Frogger is an 8 KB Atari 5200 cartridge on one linear chip ($A000-$BFFF). Its header marks it a diagnostic cartridge
 ($FF at $BFFD), so the BIOS starts it at once through the start vector $A000, without its own title screen (the header's
 last three bytes, `src/data/D_BFFD.s`). What follows is read from the traced code (`docs/CODE-MAP.md`) and the matched
-source in `src/`; the deferred vertical blank `func_ABA1` is the one function still held as the original's bytes. Nothing
-here goes beyond what the code shows; each matched function's purpose line is in `docs/functions.tsv`.
+source in `src/`. Nothing here goes beyond what the code shows; each matched function's purpose line is in `docs/functions.tsv`.
 
 ## Boot
 
@@ -46,6 +45,29 @@ The copy table writes the vector table at $0200 (entry 6, from $BBE3). VIMIRQ an
 
 Most of the per-frame work happens in the deferred vertical blank, not in the main loop.
 
+### The per-frame handler
+
+`func_ABA1` is one handler of 1,125 instructions with no call into it from elsewhere. What its parts show, by address:
+
+- **The chain.** It stores `func_A6DD`'s address into VDSLST ($AC63) before any branch can pass it.
+- **The rows.** Each of the nine rows has a delay counter at $36F1 onward. When one runs out ($AC72) it reloads from the
+  current player's delays (`D_0531` or `D_0561`, through the pointer `D_007A`), plus `D_0699` except for the seventh row. The
+  row's step from `D_053A` onward is then added to its scroll byte `D_0080` onward ($ACED), and the row's line address moves
+  by a character when the fine scroll leaves 0 to 3. A countdown of 61-frame steps (`D_0694`) replaces the first eight
+  delays with one of four sets at $BB38, chosen at random ($ABE3-$AC18). The fourth row's step also moves `D_0696`, the fifth
+  band's players 2 and 3 position ($ACCB).
+- **The move.** With `D_054E` set the move is the keypad's `D_054F`; otherwise it is read from the stick's two
+  potentiometer shadows by the player's controller number: -4 or 4 from the vertical one, -3 or 3 from the horizontal
+  ($ADC5-$ADF6). No move is taken while tune 4 plays (`D_069D` set, `D_069C` clear: $AD96).
+- **The try.** `D_0691`, set to 120 by `func_A371`, loses one every 16 frames while tries remain ($B1AE); passing 0 sets
+  `D_0689`, the lost try `func_A22D` acts on ($B180), as do a test of the collision registers P0PF and P1PF ($B167) and a
+  store at $AFE7 after the figure's second player is placed. With 20 left it sets `D_0525` to $30 ($B1CB).
+- **The slots.** Through `func_B629` it reads the character at the figure's place ($B010) and loses a try unless it is an
+  empty slot's $60. When the first characters of all five slots read the filled $67 ($B0D0), it starts tune 4 through
+  `func_A3CF`, sets `D_069D` and adds one to the round counter `D_0693`.
+- **The display.** It draws the two players' six-digit numbers through `func_B659` ($B26A), the option words FAST or SLOW and
+  JOYSTICK or KEYPAD ($B288), and six bytes into players 2 and 3 at line 38 ($B20E), and leaves through the BIOS at $FCB2.
+
 ### The display list interrupt chain
 
 The display list interrupt is not one handler but thirteen, run in turn down the screen. Each stores the low byte of
@@ -59,7 +81,7 @@ for those from `func_A9F1` to `func_AA84` (`func_A814` stores its high byte itse
 colours; three of them (`func_A73C`, `func_A7A5`, `func_A7D2`) also move players 2 and 3, and `func_A814` changes the
 character set to $1C00 and runs the animation countdowns. The last, `func_AA9D`, stores no vector: after two colours
 it plays the sound (below). The vertical blank `func_ABA1` points VDSLST back at `func_A6DD` on every path through it
-(the original's code at $AC63), so the chain runs once a frame. Every store is recorded in `config/atari5200-ca65/entries.json`.
+(at $AC63), so the chain runs once a frame. Every store is recorded in `config/atari5200-ca65/entries.json`.
 
 ### Sound
 
@@ -89,5 +111,5 @@ and positioned together (HPOSP0, and HPOSP1 8 to its right); players 2 and 3 get
 The game's state machine and the meaning of its RAM variables are not known yet: the RAM keeps its systematic names
 (`include/ram.inc`) until a script-checked fact names a location. The 2,320-byte block `D_B6ED` holds tables the code
 reads at many offsets (the row addresses at +$424, the player images at +$18A and +$261, the 18 bytes at +$3F7); what
-the rest of it holds is not known, and no code jumps into it. The deferred vertical blank `func_ABA1` (2,566 bytes) is
-not matched yet, so what it does each frame is known only from its registers and callees.
+the rest of it holds is not known, and no code jumps into it. Of the per-frame handler, what each row carries, which of
+its collisions lose a try and what fills a slot are not read in detail yet.
