@@ -4,15 +4,16 @@
 |---|---|
 | **Document** | Game Design Document (GDD), retrospective |
 | **Game** | Frogger (Atari 5200) |
-| **Version** | 0.2, 2026-11-26 |
+| **Version** | 0.3, 2026-11-29 |
 | **Status** | Draft |
-| **Coverage** | 23 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z |
+| **Coverage** | 38 of 39 game functions matched; last name pass 2026-11-26T08:15:24Z |
 | **Source of truth** | The matched source in `src/` and the original's records. Where this document and the source disagree, the source wins |
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-26 | Skeleton |
 | 0.2 | 2026-11-26 | First Draft: the game's frame from the 23 matched functions (start, tries, two players, rounds, slots, the lost-try sequences, sound set-up, keypad codes); play itself awaits the per-frame handler |
+| 0.3 | 2026-11-29 | Second Draft: the display interrupt chain and the sound player matched, so the screen's bands, the animations, the tries marks and the three tunes with their lengths; the end of a round read from the per-frame code |
 
 **Contents.** [1 About this document](#1-about-this-document) · [2 One-page design](#2-one-page-design) ·
 [3 Game concept](#3-game-concept) · [4 Core gameplay](#4-core-gameplay) · [5 Player character and controls](#5-player-character-and-controls) ·
@@ -63,9 +64,10 @@ repository publishes no game assets. Diagrams are Mermaid source, not rendered h
 **Hook (Inferred).** Steer a small figure across nine rows that slide sideways and into a row of five slots, with five tries,
 alone or taking turns with a second player.
 
-This Draft rests on 23 of the 39 functions. The per-frame handler that runs play itself (`func_ABA1`, 2,566 bytes) is not
-matched, so what moves, what kills and what fills a slot are not yet evidenced. What is here is the frame around play:
-starting, losing a try, taking turns, the rounds, the screen's fixed parts and the sounds' set-up.
+Every function but the per-frame handler `func_ABA1` (2,566 bytes) is matched. Where this Draft says what that handler does,
+it reads the original's code at the address it gives; what else it does (what each row carries, what kills, how the figure
+moves, what fills a slot) is not yet evidenced. What is here is the frame around play: starting, losing a try, taking turns,
+finishing a round, the screen's bands and animations, and the three tunes.
 
 | Fact | Value |
 |---|---|
@@ -73,13 +75,14 @@ starting, losing a try, taking turns, the rounds, the screen's fixed parts and t
 | Start | Straight into the game: the header marks the cartridge diagnostic ($FF at $BFFD), so the console's own title screen is skipped |
 | Players | One, or two taking turns (section 6.2) |
 | Tries | 5 at the start; one more each time the round counter passes 4 (section 6.1) |
-| Playfield | 9 rows, each drawn as two lines 96 bytes apart, refilled for each round |
-| Goals (Inferred) | A row of five slots, each drawn empty or filled, kept for each player |
+| Playfield | 9 rows, each drawn as two lines 96 bytes apart, refilled for each round, each scrolled sideways at its own speed |
+| Goals | A row of five slots, each drawn empty or filled, kept for each player; filling all five ends the round (section 4) |
+| Sound | Three two-voice tunes, 4 to 8 seconds long (Derived, section 13) |
 | Text | A few option words the code reads: KEYPAD, JOYSTICK, and SLOW and FAST stored backwards; a copyright line no code reads |
 | Input | The keypad, read by its own interrupt (section 5); the stick and the fire button by the per-frame code |
 | Set-piece encounters | None in the matched code |
 
-**Core loop.** The two decisions come from the per-frame code, which is not matched; what follows each one is.
+**Core loop.** The decisions come from the per-frame code; what follows each one is matched.
 
 ```mermaid
 flowchart LR
@@ -91,9 +94,11 @@ flowchart LR
     F -->|"Yes"| G["Figure back at its start; the other player's turn in two-player mode"]
     G --> C
     F -->|"No"| H["Sound 2; the figure is removed"]
-    C --> I{"Round counter changed?"}
-    I -->|"Yes"| J["Nine rows redrawn; at 5 back to 0 and one try more"]
-    J --> C
+    C --> K{"All five slots filled?"}
+    K -->|"Yes"| L["Sound 4; round counter plus one"]
+    L --> J["Nine rows redrawn; at 5 back to 0 and one try more"]
+    J --> M["Slots emptied when sound 4 ends"]
+    M --> C
 ```
 
 **Pillars (Inferred).**
@@ -118,8 +123,11 @@ redrawn for each of five rounds in a cycle, and up to two players take turns.
 
 You start a game from the keypad. A two-voice sound begins, a row of five empty slots is drawn, and your figure appears low on
 the screen: a small shape whose right half mirrors its left, built from two sprites side by side. Nine rows of the playfield
-are filled for the first round. When you lose a try, five frames replace the figure, the last two held longer than the first
-three, and then it is back where it started. When your last try is lost a different sound starts and your figure is removed.
+are filled for the first round, and each slides sideways at its own pace in its own colours. A row of marks counts the tries you
+have after this one. When you lose a try, five frames replace the figure, the last two held longer than the first three,
+and then it is back where it started. Each try runs against a clock of about half a minute. Fill all five slots and a third
+tune plays: your figure takes no move while it plays, the next round's rows are drawn at once, and the slots stand empty
+again when the tune ends. When your last try is lost a different sound starts and your figure is removed.
 With two players, the game hands over to the other player after each lost try while that player has tries left, and puts back
 their slots, their round and their options as they left them.
 
@@ -127,9 +135,11 @@ their slots, their round and their options as they left them.
 
 - Five tries, and one more for each completed cycle of five rounds.
 - Two players in turns, each with their own tries, round, slots and options.
-- Keypad codes during play: one starts a game, one switches two-player mode, two toggle per-player options, and four set a
-  signed value of 3 or 4 whose use is not yet evidenced.
-- Nine playfield rows refilled for each round from per-round tables.
+- Keypad codes during play: one starts a game, one switches two-player mode, two toggle per-player options (FAST or SLOW
+  rows, stick or keypad control), and four give the keypad's moves.
+- A clock on every try: about 32 seconds (Derived, section 6.1).
+- Nine playfield rows refilled for each round from per-round tables, each scrolled sideways at its own speed.
+- Three two-voice tunes: one to start a game, one when it is lost, one when a round's five slots are filled.
 
 ### 3.4 Genre, platform and audience
 
@@ -143,8 +153,10 @@ the title. **Platform:** Atari 5200, one 8 KB cartridge, the joystick controller
 The matched code holds the game's frame: how a game starts and ends, what a lost try does, and how rounds advance. What
 happens inside a round is in the unmatched per-frame code.
 
-**Objectives.** Within a round: Not yet evidenced: the per-frame code that fills a slot and advances the round counter. Across
-rounds: the counter `D_0693` (Inferred: the round) runs 0 to 4. Each time it changes, the main loop of `func_A0A6` redraws the
+**Objectives.** Within a round: fill the five slots. The per-frame code (the original's at $B0D0) tests the first character of
+all five slots for the filled shape ($67); when every one holds it, it starts sound 4, sets `D_069D` and adds one to the round
+counter. When sound 4 ends, `func_AA9D` calls `func_B6DC` and `func_B61A`, and the five slots are drawn empty for the next
+round. What fills one slot is not yet evidenced. Across rounds: the counter `D_0693` (Inferred: the round) runs 0 to 4. Each time it changes, the main loop of `func_A0A6` redraws the
 nine rows for the new value through `func_A41A`; a value of 2 or more is also kept in `D_069E`, and a value of 5 sets it back to
 0 and adds one try.
 
@@ -167,9 +179,11 @@ start code begins again.
 
 The figure is two 8-pixel players side by side (player 1 eight positions to the right of player 0), the shape 8 pixels wide (the inner four of each player) and 10 lines tall, left and right halves mirror images: `func_A0A6` builds a bit-reversed copy of the image for the right half. It
 starts at horizontal position 120 and line 205 of the player memory (`func_A371`), and `func_A371` draws it there only while `D_0078` is set
-(from the start code until `func_B69C`); the per-frame code also writes the players' memory. A second copy of the same image is written into players 2 and 3 from line 93 (`func_B6AF`), and the display interrupts set
-players 2 and 3's position from a different byte in each band (`D_0692`, `D_0682`, `D_0696`); which band its lines fall in
-and what it stands for in play are not yet evidenced.
+(from the start code until `func_B69C`); the per-frame code also writes the players' memory. A second copy of the same image is written into players 2 and 3 from line 93 (`func_B6AF`). Players 2 and 3 hold three other
+images too (section 7), and four display interrupts give them a new position in their band (`D_0692`, `D_0682`, `D_0696`,
+`D_0684`). `D_0696`, the fifth band's position, moves by the fourth row's step and wraps between $21 and $E1 (the original's
+at $ACCB), so whatever that band shows of players 2 and 3 travels with that row. Which band the copy's lines fall in and what
+it stands for in play are not yet evidenced.
 
 ### 5.2 Controls
 
@@ -180,17 +194,20 @@ The keypad has its own interrupt, `func_A640`. It acts only when `D_052F` is 2 o
 |---|---|
 | $09 or $19 (low four bits 9) | Starts a game: five tries, sound 0, the play state reset, five empty slots |
 | $03 | Switches two-player mode on or off, and ends any game in progress |
-| $07 | Toggles `D_0699` between 0 and 2, kept for the current player |
-| $05 | Inverts `D_054E`, kept for the current player |
-| $1D, $0D, $17, $13 | Set `D_054F` to -4, 4, -3 and 3 |
+| $07 | Toggles `D_0699` between 0 and 2, kept for the current player: shown as FAST at 0 and SLOW at 2; at 2 every row but one waits 2 frames longer between steps (section 6.3) |
+| $05 | Inverts `D_054E`, kept for the current player: shown as JOYSTICK while it is 0 and KEYPAD otherwise; while it is set the keypad's moves are used instead of the stick's |
+| $1D, $0D, $17, $13 | Set the keypad's move `D_054F` to -4, 4, -3 and 3: the stick's vertical and horizontal moves (below) |
 | Any other code | Nothing |
-| The stick and the fire button | Not yet evidenced: read by the per-frame code, which reads a fire button by the controller number in the current player's block (Inferred: each player uses their own controller) |
+| The stick | Read by the per-frame code (the original's at $ADD2) from the pair of axes the current player's controller number selects: past a threshold, the vertical axis gives -4 or 4 and the horizontal -3 or 3 (Inferred: up, down, left and right) |
+| The fire button | Not yet evidenced: read by the per-frame code by the same controller number (Inferred: each player uses their own controller) |
 
 Which keys give these codes is an open question (section 16).
 
 ### 5.3 Movement
 
-Not yet evidenced: the figure is moved by the per-frame code, which is not matched.
+A move is 4 lines vertically or 3 positions horizontally, from the stick or the keypad (section 5.2). No move is taken while
+tune 4 plays (the original's at $AD96). Not yet evidenced: how the per-frame code applies a move to the figure (from $ADF9),
+and how often.
 
 ---
 
@@ -203,6 +220,11 @@ code does with them; their mechanics are Implemented.
 
 `D_069B` (Inferred: tries, or lives) is set to 5 by the start code, loses one at each lost try, and gains one each time the round
 counter wraps from 5 to 0. At zero the game is over, unless the other player in two-player mode still has tries.
+
+Each try has a clock: `func_A371` sets `D_0691` to 120 when the figure is put at its start, and the per-frame code takes one
+from it every 16 frames while tries remain (the original's at $B1AE); when it passes 0 the try is lost ($B180). With 20 left
+it sets `D_0525`, the twelfth band's playfield colour 3, to $30 ($B1CB). Derived: 121 steps of 16 frames, about 1,930 frames,
+about 32 s at 59.92 frames a second. The clock stands still while tune 4 plays ($B1A9).
 
 ### 6.2 Two players in turns
 
@@ -218,25 +240,51 @@ has no tries left, the current player plays on while they have tries.
 
 `D_0693` (Inferred: the round) selects, through tables in RAM, each of the nine rows' gaps, run counts and run lengths for
 `func_A41A`. Each row is drawn as two lines 96 bytes apart, and each line's first 48 bytes are repeated after it (Inferred:
-so the row can scroll sideways without a seam; the display interrupts write the horizontal scroll register).
+so the row can scroll sideways without a seam). The rows do scroll: nine display interrupts each set the horizontal scroll for
+their band from their own byte, `D_0080` to `D_0088`. Each row moves one step at a time, its direction its own: `func_A170`
+copies the steps into `D_053A` onward, +1, -1, +1, +1, -1, -1, +1, -1, +1 from the first row to the ninth. A row steps only
+when its own delay counter runs out (the original's at $AC72); the counter reloads from the current player's delays (copied
+by `func_A170` into `D_0531` for the first player and `D_0561` for the second: 3, 2, 1, 2, 4, 3, 2, 2, 3 frames at the start),
+plus `D_0699` for every row but the seventh (SLOW, section 5.2). The step is added to the row's scroll byte ($ACED), and the
+row's line address moves by one character each time the fine scroll leaves the range 0 to 3. From time to time the per-frame
+code replaces the first eight rows' delays with one of four sets of eight at random ($ABE3-$AC18), on a countdown that
+steps every 61 frames. So each row's pace changes during play, and differs between the two players.
 
 ### 6.4 Slots
 
 Five slots stand in a row, 8 characters apart. `func_B5F3` draws one empty (character codes $60 to $65 over two lines) and
 `func_B5CC` draws one filled ($67 to $6D); a game starts with all five empty (`func_B61A`). The slots are part of each player's
-block, so each player sees their own. What fills a slot is not yet evidenced.
+block, so each player sees their own. The per-frame code reads, through `func_B629`, the character at the figure's place
+(the original's at $B010): unless it is an empty slot's $60, a try is lost ($B023). What then fills the slot is not yet
+evidenced.
 
 ### 6.5 Who can be hurt by what
 
-Not yet evidenced: the per-frame code reads the collision registers for the figure's two players against the playfield (P0PF,
-P1PF), and which collisions set `D_0689` and choose a sequence through `D_068A` is in that unmatched code.
+Not yet evidenced: the matrix itself. The per-frame code sets `D_0689`, a lost try, in three places: after a test that
+includes the figure's collisions with the playfield (P0PF, P1PF; the original's from $B167 to $B171), which the slot test
+of section 6.4 also reaches, at $AFE7 after it places the figure's second player, and when the try's clock runs out ($B180,
+section 6.1); it sets `D_068A`, which chooses the
+lost-try sequence, at $B133. Which rows and which pieces those tests catch, for which forms, needs that code read whole.
 
 ---
 
 ## 7. Gameplay elements
 
-Not yet evidenced: the nine rows' contents for each round come from tables the copy table places in RAM (read through
-`D_3327`, `D_333B` and the row pointers `D_33E5` and `D_33F7`), and the per-frame code that moves them is not matched.
+**Two moving images.** Players 2 and 3 carry an image at line 83 and another at line 132 of their memory. `func_A814`
+redraws both every 7 frames from four frames of animation, each from one of two image sets chosen by the sign of `D_0683`
+or `D_0685`, the bytes after the positions two bands use (`D_0682`, `D_0684`; Inferred: the direction each moves). The
+per-frame code (the original's at $AC2B) moves `D_0684` by one position every 2 frames in the direction of `D_0685`'s sign,
+and gives `D_0685` a random value whenever `D_0684` stands at 0. While `D_069E` is 0, which it is until the round counter
+first reaches 2, the per-frame code holds both positions at 0 ($B51B), so the two images take part only from then on. What
+either image is, and what it does to the figure, is not yet evidenced.
+
+**A third image.** The per-frame code copies six bytes into players 2 and 3 at line 38 (the original's at $B20E), player 2's
+from one of two images, and the first band places it from `D_0692` ($B03F, $B06D). What it shows is not
+yet evidenced.
+
+**The rows' contents.** Not yet evidenced: the nine rows' contents for each round come from tables the copy table places in
+RAM (read through `D_3327`, `D_333B` and the row pointers `D_33E5` and `D_33F7`), and what they place is in the unmatched
+per-frame code.
 
 ---
 
@@ -255,9 +303,30 @@ text is a copyright line, and the manual is not part of the cartridge.
 
 ## 10. Level design
 
-Not yet evidenced: the round's nine rows come from tables the matched `func_A41A` reads, but what they place (section 7) and
-how a round is finished are in the unmatched per-frame code; a reading of those tables round by round would evidence the beat
-chart, the pacing and the element schedule.
+### 10.1 Structure
+
+The unit is the round: five in a cycle (`D_0693` 0 to 4), each finished by filling the five slots (section 4), each with its
+nine rows drawn by `func_A41A` from that round's tables and three bands' colours taken from tables by the round (section 12),
+and each pass through the five paying one try (section 6.1). This is read from the matched code and the per-frame code's slot
+test. The cartridge keeps no record of a round's contents in a form the facts count, so the tables below are held in prose.
+
+### 10.2 Beat chart
+
+Not yet evidenced: what each round's rows place (section 7) and how fast each moves, which a reading of the round tables and
+of the per-frame code round by round would give.
+
+### 10.3 Pacing
+
+Not yet evidenced: a count per round needs the same reading as the beat chart.
+
+### 10.4 Element schedule
+
+Not yet evidenced: which elements a round introduces needs the same reading.
+
+### 10.5 Level seeds
+
+Not yet evidenced: each round's start and goals are the same for every round (the figure's start, the five slots); what sets
+one round apart is in its tables, not yet read.
 
 ---
 
@@ -271,28 +340,45 @@ screens: Not yet evidenced.
 ### 11.2 The in-game display
 
 - The row of five slots (section 6.4).
-- A six-digit number drawn by `func_B659` from three BCD bytes, its leading zeros left blank (Inferred: a score).
-- The option words the per-frame code reads: KEYPAD and JOYSTICK, and the letters TSAFWOLS, which read backwards are SLOW and
-  FAST, followed by the characters `26:2,Q`. Inferred: the two options keypad codes $07 and $05 toggle; an open question.
+- The tries: up to five marks, one for each try after the one in play, redrawn every frame by `func_A814` from `D_069B`, in
+  the same screen line as the option words (`D_101D` on; the words at $1004 and $1010).
+- Two six-digit numbers, one for each player's block ($0600 and $0620), drawn by `func_B659` from three BCD bytes each with
+  their leading zeros left blank, the first with $D0 and the second with $90 added to each digit (the original's at $B26A).
+  Inferred: the two players' scores, each in its player's colour: those top bits select playfield colours 3 and 2 in ANTIC's
+  four-colour text modes, which the last display interrupt sets from `D_0523` and `D_0524`.
+- The options, written by the per-frame code each frame ($B288): FAST or SLOW for `D_0699` (the letters TSAFWOLS stored
+  backwards), and JOYSTICK or KEYPAD for `D_054E`, the two options keypad codes $07 and $05 toggle.
 
 ### 11.3 Feedback
 
-A lost try is shown by a five-frame sequence in the figure's place and a sound starts the game and ends it (sections 12, 13).
+A lost try is shown by a five-frame sequence in the figure's place and one mark fewer; a tune starts the game, ends it, and
+marks a round's five slots filled (sections 12, 13).
 
 ---
 
 ## 12. Art direction
 
-**Style.** Character graphics for the playfield, from two character sets (the first display interrupt selects $2000, a later
-one $1C00) with colours rewritten
-down the screen by a chain of thirteen display interrupts, and player graphics at single-line resolution for the figure.
+**Style.** Character graphics for the playfield, from two character sets (the first display interrupt selects $2000, the
+seventh $1C00) with colours rewritten down the screen by a chain of thirteen display interrupts, and player graphics at
+single-line resolution for the figure.
+
+**Bands.** The chain cuts the screen into bands, each with its own colours, read from bytes of its own (`D_0501` to
+`D_0525`) and, in three bands, from tables indexed by the round counter (`D_04F1`, `D_04F6`, `D_04FB`), so those colours
+change from round to round. Nine bands also take their own horizontal scroll (section 6.3): five above the seventh interrupt, where the
+character set changes and the background takes `D_0510`, and four below it. The twelfth interrupt sets the background again,
+with no scroll, and the last sets two colours from `D_0523` and `D_0524`, which the two players' turns exchange (section 6.2).
+
+**Animation.** `func_A814` runs four glyph animations each frame, each on a countdown of its own: two frames that alternate
+every 80 frames in four glyphs of the upper set, three frames changed every 6 frames in the lower set, and two cycles of
+three and eight frames whose timing comes from tables, both in the upper set. The moving images of section 7 and the two
+lost-try sequences below are the rest of the animation the matched code holds.
 
 **The figure.** A small symmetric shape 8 pixels wide and 10 lines tall, narrow at its top and widest near its bottom.
 
 **Losing a try.** Two five-frame sequences, chosen by `D_068A`. In one, a ring of single dots around a small centre spreads
 outward over four frames, coloured $84, $88, $8A and $8E (one hue, brightening). In the other, a solid symmetric shape grows
 from 10 to 14 pixels wide and from 10 to 12 lines over four frames, coloured $DC, $DA, $D8 and $D4 (one hue, darkening). Both
-end on the same fifth frame, a taller shape of 16 lines, coloured $1E.
+end on the same fifth frame, a shape of 16 lines, coloured $1E.
 
 **Asset budget.** The whole game is 8,192 bytes. One data block of 2,320 bytes holds the figure's images, the tables and the text.
 
@@ -300,16 +386,24 @@ end on the same fifth frame, a taller shape of 16 lines, coloured $1E.
 
 ## 13. Audio
 
-Two pure-tone voices on POKEY channels 1 and 2, starting at volumes 5 and 3, are set up by `func_A3CF` for a sound chosen by
-index, which also sets the frequencies of channels 1 to 3 to 0. The notes are then played by the last display interrupt,
-`func_AA9D`, which reads the two sequence pointers `func_A3CF` set and writes channels 1 to 3.
+The game has three tunes, each for two pure-tone voices on POKEY channels 1 and 2. `func_A3CF` starts one by its index
+(0, 2 or 4): it points `D_00E0` and `D_00E2` at the tune's two lists of notes and sets a length factor, 5, 2 or 4. The last
+display interrupt, `func_AA9D`, plays them, so the tunes advance once a frame: the per-frame code points the display
+interrupt back at the first handler each frame (the original's at $AC63). A note is two bytes, a pitch and a length; the
+length is scaled by the factor (the length plus half of it times the factor, `func_AB8E`). Channel 1 starts each note at
+volume 5 and, unless the length byte's top bit is set, fades by one step a frame while the note's count runs from 5 down to 2; channel 2
+holds volume 3 and, unless the same bit is set, has its pitch cleared for the note's last three frames (Derived: POKEY's 64 kHz
+clock then gives about 32 kHz, above hearing). An end mark on channel 1 ends the tune and silences channels 1 to 3 until the
+next one starts; an end mark on channel 2 only stops that voice.
 
-| Sound | Starts | Stops |
-|---|---|---|
-| 0 | A game starts (keypad start code) | Not yet evidenced |
-| 2 | The last try is lost | Not yet evidenced |
-| Others | Chosen by the per-frame code | Not yet evidenced |
-| Channel 4 | Written by the per-frame code (8 frequency and 14 control stores) | Not yet evidenced |
+| Tune | Starts | Notes (channel 1, channel 2) | Length (Derived) | When it ends |
+|---|---|---|---|---|
+| 0 | A game starts (keypad start code) | 28, 30 | 448 frames, about 7.5 s | Silence |
+| 2 | The last try is lost (`func_A22D`) | 19, 16; four notes of channel 1 held without the fade | 256 frames, about 4.3 s | Silence |
+| 4 | All five slots are filled (the per-frame code at $B0E3) | 24, 29 | 384 frames, about 6.4 s | Silence, and `func_B6DC` and `func_B61A`: the slots are drawn empty |
+| Channel 4 | Written by the per-frame code (8 pitch and 14 control stores) | Not yet evidenced | Not yet evidenced | Not yet evidenced |
+
+The lengths are each tune's channel-1 notes summed after scaling, in frames at the NTSC console's 59.92 a second.
 
 ---
 
@@ -319,7 +413,7 @@ index, which also sets the frequencies of channels 1 to 3 to 0. The notes are th
 |---|---|
 | Cartridge | 8 KB, one linear chip at $A000-$BFFF; start vector $A000; diagnostic header, so no console title screen |
 | Code | 39 functions in 6502 assembly; 4 data blocks |
-| Interrupts | Deferred vertical blank `func_ABA1`; a chain of 13 display list interrupts from `func_A6DD`; keypad `func_A640` |
+| Interrupts | Deferred vertical blank `func_ABA1`, which restarts each frame a chain of 13 display list interrupts from `func_A6DD`, the last of which plays the tunes; keypad `func_A640` |
 | Graphics | Character playfield from two character sets ($2000, $1C00); player-missile graphics at single-line resolution, players' memory from $2400 |
 | Sound | POKEY, channels 1 to 4 |
 | Saving | None |
@@ -352,6 +446,13 @@ yet evidenced: a full reading of the per-frame code and of the data block, which
 - **The player-mode key ends the game.** Keypad code $03 calls `func_B69C`, so switching between one and two players mid-game
   ends the game in progress.
 - **A key needs the gate.** A keypad code is ignored unless `D_052F` is 2 or more, and every keypad interrupt resets it.
+- **The tune is a pause.** The five slots are drawn empty when tune 4 ends, not when they fill: the round counter has already
+  advanced and the new rows are drawn while the filled slots still show. Until the tune's end mark, the figure takes no move
+  and the try's clock stands still ($AD96, $B1A9). A port that drops or shortens the tune must still empty the slots and lift
+  that pause at its end, about 6.4 s later (Derived, section 13).
+- **The music and the animations run on the display interrupt.** The tunes, the tries marks and the glyph animations step
+  once per pass of the interrupt chain, which the per-frame code restarts each frame; a port that runs them from its own
+  frame loop keeps their timing only at 59.92 frames a second.
 
 **What the design does well (Inferred).** It gives two players a fair alternation in very little code: one exchange of 15
 bytes of a 20-byte block at each lost try. **What a follow-up would address (Inferred).** Matching the per-frame code, which holds play.
@@ -362,14 +463,17 @@ bytes of a 20-byte block at each lost try. **What a follow-up would address (Inf
 
 1. Which keypad keys give the codes $09 and $19, $03, $07, $05, $1D, $0D, $17 and $13? The controls table names codes, not
    keys, and the pack holds no map from code to key.
-2. What sets `D_0689` (a lost try) and `D_068A` (which sequence plays)? This is the hurt matrix.
-3. What do the values -4, 4, -3 and 3 in `D_054F` do? They may be movement steps or speeds.
-4. Are keypad codes $07 and $05 the SLOW and FAST and the KEYPAD and JOYSTICK options the text suggests?
-5. What advances the round counter, and what fills a slot? These are the objectives within a round. The unmatched per-frame
-   code appears to advance it when all five slots read filled; matching it would settle this.
-6. What does the second copy of the figure in players 2 and 3 show?
-7. What are the characters `26:2,Q` after JOYSTICK, and what does `D_069E` hold? (Inferred: `D_0523` and `D_0524` are
-   colours, one per player, since the last display interrupt reads them and writes two playfield colours.)
+2. Which collisions, on which rows, lose a try, and which choose the second lost-try sequence? The places that set `D_0689`
+   and `D_068A` are known (section 6.5); the tests before them are the hurt matrix.
+3. How does the per-frame code apply a move of 4 lines or 3 positions to the figure, and how often (section 5.3)?
+4. What fills a slot? The round ends when all five are filled (section 4); what fills one is in the per-frame code, not yet
+   read that far.
+5. What do players 2 and 3 show: the second copy of the figure and the three images of section 7?
+6. Does `D_069E`, which holds the two moving images back until the round counter first reaches 2, do anything else?
+7. What does `D_068C` time? The seventh display interrupt counts it down once every 240 frames (Derived: about 4 s), and the
+   per-frame code sets it to a random 4 to 7 and acts when it goes below 0 ($AF08). Derived: the countdown runs on its own, so
+   the first step comes 1 to 240 frames after the set: 961 to 1,920 frames, about 16 to 32 s. What happens then is not yet
+   evidenced.
 
 ---
 

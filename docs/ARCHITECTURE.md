@@ -58,8 +58,8 @@ for those from `func_A9F1` to `func_AA84` (`func_A814` stores its high byte itse
 `func_A77C` the lower half uses. The handlers between set a band's horizontal scroll (HSCROL, from $0080-$0088) and its
 colours; three of them (`func_A73C`, `func_A7A5`, `func_A7D2`) also move players 2 and 3, and `func_A814` changes the
 character set to $1C00 and runs the animation countdowns. The last, `func_AA9D`, stores no vector: after two colours
-it plays the sound (below). The vertical blank `func_ABA1` also stores to VDSLST, so it presumably restarts the chain
-each frame (unverified until it is matched). Every store is recorded in `config/atari5200-ca65/entries.json`.
+it plays the sound (below). The vertical blank `func_ABA1` points VDSLST back at `func_A6DD` on every path through it
+(the original's code at $AC63), so the chain runs once a frame. Every store is recorded in `config/atari5200-ca65/entries.json`.
 
 ### Sound
 
