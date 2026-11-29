@@ -1,8 +1,9 @@
 # core
 
 The functions that touch no audio or display register: called from the main loop, the vertical blank and the keypad
-handler. All 17 are matched; what each does is its purpose line in `docs/functions.tsv`. Their game meaning is mostly
-not known yet: this page records how they connect (the cross references) and what the matched code shows.
+handler, and the short pieces of the display list interrupt chain. What each does is its purpose line in
+`docs/functions.tsv`. Their game meaning is mostly not known yet: this page records how they connect (the cross
+references) and what the matched code shows; `func_A371`, which positions players 0 and 1, is on the platform page.
 
 The groups the code shows:
 
@@ -22,24 +23,28 @@ The groups the code shows:
 
 - `func_A22D`: called each pass of the main loop (`func_A0A6`); calls `func_A371`, `func_A3C5`, `func_A3CF`,
   `func_B5CC`, `func_B5F3`, `func_B69C`; reads `D_B6ED`.
-- `func_A371`: called from `func_A170`, `func_A22D`, `func_ABA1`, `func_B69C`; calls `func_B6DC`; writes the
-  horizontal positions of players 0 and 1 (HPOSP0, HPOSP1).
 - `func_A3C5`: called from `func_A22D`; 10 bytes.
 - `func_A41A`: called from `func_A0A6` (when $0693 changes) and `func_A170`; calls `func_A5DD`, `func_A62A`; writes
   RAM from $3313 upward, where the copy table's entry 12 puts 507 bytes.
 - `func_A5DD`, `func_A62D`, `func_A62A`: the chain `func_A41A` → `func_A5DD` → `func_A62D`, and `func_A62A`
   (3 bytes) from `func_A41A`; they share $0FF9 and $0FFA.
-- `func_A77C`: 5 bytes, the shared tail of the first six display list interrupt handlers (from `func_A6DD`, and
-  from `func_A70D` to `func_A7D2` before they are matched); writes $0207, the high byte of VDSLST, and returns from
-  the interrupt. Its label's evidence ("it touches no audio or display register") is in `docs/functions.tsv`.
+- `func_A77C`: 5 bytes, the shared tail of the first six display list interrupt handlers (`func_A6DD` to
+  `func_A7D2`); writes $0207, the high byte of VDSLST, and returns from the interrupt. Its label's evidence ("it
+  touches no audio or display register") is in `docs/functions.tsv`.
+- `func_A7D0`: 2 bytes, a branch to `func_A77C`: `func_A7A5` falls into it, and `func_A7D2` branches to it because
+  `func_A77C` is 152 bytes behind its own branch, past a branch's reach.
+- `func_AA37`: 5 bytes, the same tail for handlers 8 to 12 (`func_A9F1` to `func_AA84`), out of `func_A77C`'s range.
+- `func_AB8E`: 19 bytes, called only from `func_AA9D`; returns A plus A/2 times $2873, probably a sound's note length
+  scaled for that sound (unverified).
 - `func_B5A7`, `func_B629`, `func_B659`: called only from the vertical blank `func_ABA1`.
 - `func_B5CC`, `func_B5F3`: called from `func_A22D` and `func_ABA1` (`func_B5F3` also from `func_B61A`).
-- `func_B61A`: called from `func_A0A6` and `func_A640`; calls `func_B5F3`.
+- `func_B61A`: called from `func_A0A6`, `func_A640` and `func_AA9D`; calls `func_B5F3`.
 - `func_B69C`: called from `func_A22D` and `func_A640`; calls `func_A371`.
 - `func_B6AF`: called from `func_A170`; reads `D_B6ED`.
-- `func_B6DC`: called from `func_A170`, `func_A371`, `func_ABA1`.
+- `func_B6DC`: called from `func_A170`, `func_A371`, `func_AA9D`, `func_ABA1`.
 
 ## Evidence
 
-- The callers and callees: `reference/xrefs-index.json` (`xrefs_a52.py <fn>`).
+- The callers and callees: the `jsr`, `jmp` and branch operands in `src/code_A0A6.s`, `src/code_B6DC.s` and
+  `src/code_A000.s`.
 - The label: no audio or display register in the function's own code (`a52.py names labels`, `docs/functions.tsv`).

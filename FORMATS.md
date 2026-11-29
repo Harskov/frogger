@@ -39,6 +39,6 @@ is a level number, and what the runs draw, is not known yet.
 
 - `func_A000`'s copy loop and the table's words: `config/atari5200-ca65/entries.json` (the vector entries' reasons),
   `docs/ARCHITECTURE.md`.
-- The stores and registers: `reference/xrefs-index.json` (`xrefs_a52.py func_A0A6`, `func_A6DD`, `func_A41A`).
+- The stores and registers: the matched source of `func_A0A6`, `func_A6DD` and `func_A41A` in `src/code_A0A6.s`.
 - The row fill, the player images and the shapes: the matched source `src/code_A0A6.s` (`func_A41A`, `func_A22D`,
   `func_A371`, `func_B6AF`, `func_B5CC`, `func_B5F3`).

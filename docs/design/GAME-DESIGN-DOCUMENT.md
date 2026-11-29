@@ -302,7 +302,7 @@ end on the same fifth frame, a taller shape of 16 lines, coloured $1E.
 
 Two pure-tone voices on POKEY channels 1 and 2, starting at volumes 5 and 3, are set up by `func_A3CF` for a sound chosen by
 index, which also sets the frequencies of channels 1 to 3 to 0. The notes are then played by the last display interrupt,
-`func_AA9D` (not yet matched), which reads the two sequence pointers `func_A3CF` set and writes channels 1 to 3.
+`func_AA9D`, which reads the two sequence pointers `func_A3CF` set and writes channels 1 to 3.
 
 | Sound | Starts | Stops |
 |---|---|---|

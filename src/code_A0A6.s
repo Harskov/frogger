@@ -860,7 +860,8 @@ func_A6DD:
         lda     #$A7
         bne     func_A77C
 ; second handler of the display list interrupt chain: from its line the playfield is wide ($3F into DMACTL),
-; scrolled by D_0080 and coloured from D_0504-D_0508; the next handler is func_A73C
+; scrolled by D_0080, the background from D_0504 and playfield colours 0-2 from D_0508, D_0506 and D_0507; the next
+; handler is func_A73C
 func_A70D:
         pha
         lda     #<func_A73C

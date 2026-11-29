@@ -1,11 +1,10 @@
 # Architecture
 
 Frogger is an 8 KB Atari 5200 cartridge on one linear chip ($A000-$BFFF). Its header marks it a diagnostic cartridge
-($FF at $BFFD), so the BIOS starts it at once through the start vector $A000, without its own title screen (`DOSSIER.md`).
-What follows is read from the traced code (`docs/CODE-MAP.md`, the cross references) and the matched source in `src/`:
-23 of the 39 functions are matched; the deferred vertical blank `func_ABA1` and the display list interrupt chain after
-`func_A6DD` are not yet. Nothing here goes beyond what the code shows; each matched function's purpose line is in
-`docs/functions.tsv`.
+($FF at $BFFD), so the BIOS starts it at once through the start vector $A000, without its own title screen (the header's
+last three bytes, `src/data/D_BFFD.s`). What follows is read from the traced code (`docs/CODE-MAP.md`) and the matched
+source in `src/`; the deferred vertical blank `func_ABA1` is the one function still held as the original's bytes. Nothing
+here goes beyond what the code shows; each matched function's purpose line is in `docs/functions.tsv`.
 
 ## Boot
 
@@ -54,10 +53,23 @@ the next handler's address into VDSLST ($0206), loads the high byte into A and e
 VDSLST+1 and returns from the interrupt: `func_A77C` for the handlers from `func_A6DD` to `func_A7D2`, `func_AA37`
 for those from `func_A9F1` to `func_AA84` (`func_A814` stores its high byte itself). The order is `func_A6DD` →
 `func_A70D` → `func_A73C` → `func_A781` → `func_A7A5` → `func_A7D2` → `func_A814` → `func_A9F1` → `func_AA15` →
-`func_AA3C` → `func_AA60` → `func_AA84` → `func_AA9D`. The last writes POKEY, calls `func_AB8E` and stores no vector;
-the vertical blank `func_ABA1` also stores to VDSLST, so it presumably restarts the chain each frame (unverified until
-it is matched). Every store is recorded in `config/atari5200-ca65/entries.json`. Of the chain only `func_A6DD` and
-`func_A77C` are matched; the rest is not labelled yet ([unlabelled](unlabelled.md)).
+`func_AA3C` → `func_AA60` → `func_AA84` → `func_AA9D`. Two short pieces join them: `func_A7D0`, a single branch to
+`func_A77C` for `func_A7A5` and `func_A7D2`, whose own branches would not reach it, and `func_AA37`, the copy of
+`func_A77C` the lower half uses. The handlers between set a band's horizontal scroll (HSCROL, from $0080-$0088) and its
+colours; three of them (`func_A73C`, `func_A7A5`, `func_A7D2`) also move players 2 and 3, and `func_A814` changes the
+character set to $1C00 and runs the animation countdowns. The last, `func_AA9D`, stores no vector: after two colours
+it plays the sound (below). The vertical blank `func_ABA1` also stores to VDSLST, so it presumably restarts the chain
+each frame (unverified until it is matched). Every store is recorded in `config/atari5200-ca65/entries.json`.
+
+### Sound
+
+Sound is played from the display list interrupt, once a frame. `func_A3CF` (the audio label) starts a sound: it takes
+two pointers from `D_B6ED` by the index in X into $00E0 and $00E2 and sets channels 1 and 2 to pure tone. The last
+handler `func_AA9D` then steps both lists: each entry is two bytes, a frequency for AUDF1 or AUDF2 and a length that
+`func_AB8E` scales by the factor `func_A3CF` set ($2873: 5, 2 or 4). Unless a length has its top bit set, channel 1's
+volume falls by one each call while its count runs from 5 to 2, and channel 2's frequency is cleared below 4. An $FF
+frequency on channel 1 ends the sound: $069C and $069A are set, and while $069A is set the handler zeroes AUDC1-AUDC3;
+for index 4 it also calls `func_B6DC` and `func_B61A`. An $FF on channel 2 only stops that channel's stepping.
 
 ### Player-missile graphics
 
@@ -69,9 +81,8 @@ and positioned together (HPOSP0, and HPOSP1 8 to its right); players 2 and 3 get
 ## Subsystems
 
 - [audio](audio.md) — 1 function(s)
-- [core](core.md) — 17 function(s)
-- [platform](platform.md) — 6 function(s)
-- [unlabelled](unlabelled.md) — 15 function(s): the display list interrupt chain the 2026-11-01 re-map found
+- [core](core.md) — 19 function(s)
+- [platform](platform.md) — 19 function(s), the display list interrupt chain among them
 
 ## Not known yet
 
