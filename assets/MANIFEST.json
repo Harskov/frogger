@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "at": "2026-10-29T20:38:16Z",
+  "at": "2026-11-29T10:15:51Z",
   "assets": [
     {
       "name": "D_A066",
@@ -10,24 +10,6 @@
       "sha256": "74cbb4b1405df0da785efdac228531b43a9aa1c574ab507ce8515538482c255c",
       "source": false,
       "path": "assets/D_A066.bin"
-    },
-    {
-      "name": "D_A70D",
-      "addr": "$A70D",
-      "size": 111,
-      "kind": "bytes",
-      "sha256": "800aecd6c69cca9e2d5b57af3c05fe7dcd2dfaba88c54d06070ce769a30d2672",
-      "source": false,
-      "path": "assets/D_A70D.bin"
-    },
-    {
-      "name": "D_A781",
-      "addr": "$A781",
-      "size": 1056,
-      "kind": "bytes",
-      "sha256": "a66fbd2501b7c964a5bdf021669320a87e0fe2067b5d89e2eadb14905b2d4bf6",
-      "source": false,
-      "path": "assets/D_A781.bin"
     },
     {
       "name": "D_B6C4",
@@ -53,7 +35,7 @@
       "size": 3,
       "kind": "header",
       "sha256": "720b5239af6538e60e7f1ee9e233c36c445fa0c49e17e546b7e7aa4ed79697a6",
-      "source": false,
+      "source": true,
       "path": "assets/D_BFFD.bin"
     }
   ],
