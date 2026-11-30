@@ -112,7 +112,8 @@ toward the upper right: an animal's head with open jaws, a crocodile's (judged).
 
 - The callers and callees: the `jsr`, `jmp` and branch operands in `src/code_A0A6.s`, `src/code_B6DC.s` and
   `src/code_A000.s`.
-- The label: no audio or display register in the function's own code (`a52.py names labels`, `docs/functions.tsv`).
+- The label: no audio or display register among the operands of the function's own code in `src/` (each function's
+  reason is the evidence column of `docs/functions.tsv`).
 - The rows: `func_A41A`'s loop over `D_0FF7` and the tables it reads; the display list the copy table puts at $0700,
   two lines per row, whose address operands `func_B629` finds through `D_B6ED`+$436; the 18 bytes at `D_B6ED`+$3F7,
   nine delays and nine steps (1, -1, 1, 1, -1, -1, 1, -1, 1), which `func_A170` copies to `D_0531`.
