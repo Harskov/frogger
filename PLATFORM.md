@@ -56,18 +56,18 @@ emulator provides these.
 
 | Vector | Handler |
 |---|---|
-| VVBLKD | func_ABA1 |
-| VDSLST | func_A6DD |
-| VDSLST | func_A70D |
-| VDSLST | func_A73C |
-| VDSLST | func_A781 |
-| VDSLST | func_A7A5 |
-| VDSLST | func_A7D2 |
-| VDSLST | func_A814 |
-| VDSLST | func_A9F1 |
-| VDSLST | func_AA15 |
-| VDSLST | func_AA3C |
-| VDSLST | func_AA60 |
-| VDSLST | func_AA84 |
-| VDSLST | func_AA9D |
-| VKYBDI | func_A640 |
+| VVBLKD | VerticalBlankDeferredHandler |
+| VDSLST | DisplayListInterruptHandler1 |
+| VDSLST | DisplayListInterruptHandler2 |
+| VDSLST | DisplayListInterruptHandler3 |
+| VDSLST | DisplayListInterruptHandler4 |
+| VDSLST | DisplayListInterruptHandler5 |
+| VDSLST | DisplayListInterruptHandler6 |
+| VDSLST | DisplayListInterruptHandler7 |
+| VDSLST | DisplayListInterruptHandler8 |
+| VDSLST | DisplayListInterruptHandler9 |
+| VDSLST | DisplayListInterruptHandler10 |
+| VDSLST | DisplayListInterruptHandler11 |
+| VDSLST | DisplayListInterruptHandler12 |
+| VDSLST | DisplayListInterruptHandler13 |
+| VKYBDI | KeyboardImmediateHandler |

@@ -56,7 +56,7 @@
    "functions": [
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A000",
+     "name": "CartridgeStart",
      "size": 102
     }
    ],
@@ -160,7 +160,7 @@
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A6DD",
+     "name": "DisplayListInterruptHandler1",
      "size": 48
     },
     {
@@ -170,7 +170,7 @@
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_ABA1",
+     "name": "VerticalBlankDeferredHandler",
      "size": 2566
     },
     {
@@ -190,27 +190,27 @@
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A640",
+     "name": "KeyboardImmediateHandler",
      "size": 157
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A70D",
+     "name": "DisplayListInterruptHandler2",
      "size": 47
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A73C",
+     "name": "DisplayListInterruptHandler3",
      "size": 64
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A781",
+     "name": "DisplayListInterruptHandler4",
      "size": 36
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A7A5",
+     "name": "DisplayListInterruptHandler5",
      "size": 43
     },
     {
@@ -220,17 +220,17 @@
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A7D2",
+     "name": "DisplayListInterruptHandler6",
      "size": 66
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A814",
+     "name": "DisplayListInterruptHandler7",
      "size": 477
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_A9F1",
+     "name": "DisplayListInterruptHandler8",
      "size": 36
     },
     {
@@ -240,27 +240,27 @@
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_AA15",
+     "name": "DisplayListInterruptHandler9",
      "size": 34
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_AA3C",
+     "name": "DisplayListInterruptHandler10",
      "size": 36
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_AA60",
+     "name": "DisplayListInterruptHandler11",
      "size": 36
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_AA84",
+     "name": "DisplayListInterruptHandler12",
      "size": 25
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_AA9D",
+     "name": "DisplayListInterruptHandler13",
      "size": 241
     },
     {

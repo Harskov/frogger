@@ -21,7 +21,7 @@ The groups the code shows:
   `ARCHITECTURE.md`.
 - The score and the resets: `func_B659` writes a player's score, the three decimal bytes at +$0C to +$0E of a state
   block, as six digits. `func_B69C` ends a game: it clears the tries `D_069B`, each block's saved tries (`D_0600`,
-  `D_0620`) and `D_0078`, sets `D_0070` back to the first block and calls `func_A371`. `func_B6DC` resets the move
+  `D_0620`) and `D_0078`, sets `gPointer_70` back to the first block and calls `func_A371`. `func_B6DC` resets the move
   input: the keypad's move `D_054F`, the hop's step count `D_0552`, the count of frames the trigger has been up
   (`D_052E`), and `D_0530`, which it sets so that the stick's next move waits for a new press of the trigger.
 
@@ -32,8 +32,8 @@ The groups the code shows:
 bytes `D_0080`-`D_0088`. Each is two lines of 48 characters: a first gap, then runs with gaps between, their counts and
 lengths taken per round from the tables at `D_3313`-`D_333B`. A gap is $00. In rows 0 to 4 `func_A5DD` puts the
 code $0D at one end of each gap after the first; `func_B629` treats it as $00, and nothing writes a glyph for it.
-Rows 0 to 4 are shown with the character set at $2000 and rows 5 to 8 with the set at $1C00 (`func_A6DD`,
-`func_A814`), so the same code can be a different glyph in the two halves.
+Rows 0 to 4 are shown with the character set at $2000 and rows 5 to 8 with the set at $1C00 (`DisplayListInterruptHandler1`,
+`DisplayListInterruptHandler7`), so the same code can be a different glyph in the two halves.
 
 | Row | Band | Step | A run's codes, first line over second | Runs in rounds 0 to 4 |
 |---|---|---|---|---|
@@ -49,16 +49,16 @@ Rows 0 to 4 are shown with the character set at $2000 and rows 5 to 8 with the s
 
 What the per-frame handler does with them (`ARCHITECTURE.md`, "The per-frame handler"): rows 0 to 4 carry the figure,
 and the character under it decides the try: a gap loses it, the codes $46-$53 and $03-$0A and $5A-$5F are safe, $01
-and $02 (the end of row 0's shape, two glyphs `func_A814` animates) lose it, and $54-$59 loses it only in the one
+and $02 (the end of row 0's shape, two glyphs `DisplayListInterruptHandler7` animates) lose it, and $54-$59 loses it only in the one
 animation step of eight that leaves the shape empty. In rows 5 to 8 no character is read: a try is lost when players
-0 or 1 collide with playfield colours 0 to 2. `func_A814` animates $4E-$53 (three steps) and $54-$59 (eight) in the
+0 or 1 collide with playfield colours 0 to 2. `DisplayListInterruptHandler7` animates $4E-$53 (three steps) and $54-$59 (eight) in the
 upper set and four glyphs of row 8's shape in the lower one.
 
 ### What the codes draw
 
 The nine rows are ANTIC mode 4 lines (the display list's entries $54 and $D4), so a glyph is 4 pixels wide and 8 lines
 high, and a pixel takes the background or one of three playfield colours. The glyphs' bytes are in `D_B6ED`: the start
-routine copies the fixed ones into the two sets and `func_A814` copies the animated ones at each step. The sizes, the
+routine copies the fixed ones into the two sets and `DisplayListInterruptHandler7` copies the animated ones at each step. The sizes, the
 offsets and the step counts below are facts of the bytes. What a picture shows is a reading by eye, and every such
 reading is marked (judged).
 
@@ -92,21 +92,21 @@ toward the upper right: an animal's head with open jaws, a crocodile's (judged).
   RAM from $3313 upward, where the copy table's entry 12 puts 507 bytes.
 - `func_A5DD`, `func_A62D`, `func_A62A`: the chain `func_A41A` → `func_A5DD` → `func_A62D`, and `func_A62A`
   (3 bytes) from `func_A41A`; they share $0FF9 and $0FFA.
-- `func_A77C`: 5 bytes, the shared tail of the first six display list interrupt handlers (`func_A6DD` to
-  `func_A7D2`); writes $0207, the high byte of VDSLST, and returns from the interrupt. Its label's evidence ("it
+- `func_A77C`: 5 bytes, the shared tail of the first six display list interrupt handlers (`DisplayListInterruptHandler1` to
+  `DisplayListInterruptHandler6`); writes $0207, the high byte of VDSLST, and returns from the interrupt. Its label's evidence ("it
   touches no audio or display register") is in `docs/functions.tsv`.
-- `func_A7D0`: 2 bytes, a branch to `func_A77C`: `func_A7A5` falls into it, and `func_A7D2` branches to it because
+- `func_A7D0`: 2 bytes, a branch to `func_A77C`: `DisplayListInterruptHandler5` falls into it, and `DisplayListInterruptHandler6` branches to it because
   `func_A77C` is 152 bytes behind its own branch, past a branch's reach.
-- `func_AA37`: 5 bytes, the same tail for handlers 8 to 12 (`func_A9F1` to `func_AA84`), out of `func_A77C`'s range.
-- `func_AB8E`: 19 bytes, called only from `func_AA9D`, for each entry of a tune's two lists; returns A plus `D_2873`
+- `func_AA37`: 5 bytes, the same tail for handlers 8 to 12 (`DisplayListInterruptHandler8` to `DisplayListInterruptHandler12`), out of `func_A77C`'s range.
+- `func_AB8E`: 19 bytes, called only from `DisplayListInterruptHandler13`, for each entry of a tune's two lists; returns A plus `D_2873`
   times A/2. It turns a note's length into frames by the tune's factor: every length in the lists is even, so a unit
   is 3.5, 2 or 3 frames (`audio.md`, "The three tunes").
-- `func_B5A7`, `func_B629`, `func_B659`: called only from the vertical blank `func_ABA1`.
-- `func_B5CC`, `func_B5F3`: called from `func_A22D` and `func_ABA1` (`func_B5F3` also from `func_B61A`).
-- `func_B61A`: called from `func_A0A6`, `func_A640` and `func_AA9D`; calls `func_B5F3`.
-- `func_B69C`: called from `func_A22D` and `func_A640`; calls `func_A371`.
+- `func_B5A7`, `func_B629`, `func_B659`: called only from the vertical blank `VerticalBlankDeferredHandler`.
+- `func_B5CC`, `func_B5F3`: called from `func_A22D` and `VerticalBlankDeferredHandler` (`func_B5F3` also from `func_B61A`).
+- `func_B61A`: called from `func_A0A6`, `KeyboardImmediateHandler` and `DisplayListInterruptHandler13`; calls `func_B5F3`.
+- `func_B69C`: called from `func_A22D` and `KeyboardImmediateHandler`; calls `func_A371`.
 - `func_B6AF`: called from `func_A170`; reads `D_B6ED`.
-- `func_B6DC`: called from `func_A170`, `func_A371`, `func_AA9D`, `func_ABA1`.
+- `func_B6DC`: called from `func_A170`, `func_A371`, `DisplayListInterruptHandler13`, `VerticalBlankDeferredHandler`.
 
 ## Evidence
 
