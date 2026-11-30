@@ -1,7 +1,7 @@
 # audio
 
-POKEY's sound channels. One function is labelled audio. The last display list interrupt handler `func_AA9D` plays the
-tune it starts on channels 1 and 2, and the deferred vertical blank `func_ABA1` plays six effects on channel 4; both
+POKEY's sound channels. One function is labelled audio. The last display list interrupt handler `DisplayListInterruptHandler13` plays the
+tune it starts on channels 1 and 2, and the deferred vertical blank `VerticalBlankDeferredHandler` plays six effects on channel 4; both
 carry the platform label as interrupt handlers.
 
 How this page describes a sound. A frequency is the byte written to AUDF1, AUDF2 or AUDF4. A pitch in Hz is computed
@@ -12,11 +12,11 @@ are the volume. Nothing here was heard, because the host runs no emulator.
 
 ## Functions
 
-- `func_A3CF`: called from `func_A22D`, the keypad handler `func_A640` and the vertical blank `func_ABA1`; writes
+- `func_A3CF`: called from `func_A22D`, the keypad handler `KeyboardImmediateHandler` and the vertical blank `VerticalBlankDeferredHandler`; writes
   POKEY's channels 1 to 3 (AUDF1-AUDF3, AUDC1, AUDC2) and reads `D_B6ED`. It starts a tune by the index in X: it
   takes channel 1's list pointer from `D_B6ED`+X and channel 2's from `D_B6ED`+6+X into $00E0 and $00E2, keeps the
   index in `D_2974`, sets channels 1 and 2 to pure tone at volumes 5 and 3, zeroes the frequencies of channels 1 to 3,
-  clears the end flags `D_069C` and `D_069A` and sets the length factor `D_2873`. `func_AA9D` then steps the two lists
+  clears the end flags `D_069C` and `D_069A` and sets the length factor `D_2873`. `DisplayListInterruptHandler13` then steps the two lists
   once a frame (`ARCHITECTURE.md`, "Sound").
 
 ## The three tunes
@@ -29,9 +29,9 @@ pitch the divider gives, about 32 kHz.
 
 | Index | Started | Factor | Channel 1 | Channel 2 | Frames |
 |---|---|---|---|---|---|
-| 0 | by the keypad handler `func_A640`, when a game starts | 5 | +$49: 26 notes of 14 or 28 frames and 2 rests of 28; six pitches, bytes $32-$55 (about 370 to 630 Hz) | +$0C: 28 notes of 14 frames and one of 28, then a rest of 28; eight pitches, bytes $72-$E6 (about 140 to 280 Hz) | 448 |
+| 0 | by the keypad handler `KeyboardImmediateHandler`, when a game starts | 5 | +$49: 26 notes of 14 or 28 frames and 2 rests of 28; six pitches, bytes $32-$55 (about 370 to 630 Hz) | +$0C: 28 notes of 14 frames and one of 28, then a rest of 28; eight pitches, bytes $72-$E6 (about 140 to 280 Hz) | 448 |
 | 2 | by `func_A22D`, when the last try is lost | 2 | +$A4: 17 notes of 4 to 24 frames and 2 rests of 16; nine pitches, bytes $2D-$72 (about 280 to 690 Hz) | +$83: 15 notes of 16 frames, then a rest of 16; four pitches, bytes $99-$E6 (about 140 to 210 Hz) | 256 |
-| 4 | by `func_ABA1`, when all five slots are filled | 4 | +$107: 23 notes of 12 or 24 frames, then a rest of 24; five pitches, bytes $39-$55 (about 370 to 550 Hz) | +$CC: 28 notes of 12 frames and one of 24; four pitches, bytes $72-$AD (about 180 to 280 Hz) | 384 |
+| 4 | by `VerticalBlankDeferredHandler`, when all five slots are filled | 4 | +$107: 23 notes of 12 or 24 frames, then a rest of 24; five pitches, bytes $39-$55 (about 370 to 550 Hz) | +$CC: 28 notes of 12 frames and one of 24; four pitches, bytes $72-$AD (about 180 to 280 Hz) | 384 |
 
 At about 60 frames a second the three last about 7.5, 4.3 and 6.4 seconds. In each, channel 1 carries the higher line and
 channel 2 a lower one in which every second note repeats one pitch for long stretches. Channel 1's volume falls by
@@ -39,12 +39,12 @@ one a frame near a note's end (from 5 to 1 on a note of six frames or more) and 
 note's last three frames, so the notes are separated. Four entries of tune 2's channel 1 have the length's top bit
 set, which keeps the note at full volume: two of the four four-frame notes in its middle and the 16-frame note on
 each side of them. Tune 4's channel 2 list ends 24 frames before channel 1's,
-during channel 1's closing rest. While tune 4 plays no move is read, and at its end `func_AA9D` resets the move input
+during channel 1's closing rest. While tune 4 plays no move is read, and at its end `DisplayListInterruptHandler13` resets the move input
 (`func_B6DC`) and draws the five slots empty (`func_B61A`).
 
 ## The six effects on channel 4
 
-Channel 4 is the per-frame handler's own. Each effect starts when `func_ABA1` finds its flag set, and the handler
+Channel 4 is the per-frame handler's own. Each effect starts when `VerticalBlankDeferredHandler` finds its flag set, and the handler
 clears the flag. The frames count from the frame that finds the flag to the write that silences the channel.
 
 | Flag | Set when | Sound | Course | Frames |
@@ -70,11 +70,11 @@ The effects share the one channel. The start of any other effect ends the hop's,
 ## Evidence
 
 - The label: `func_A3CF` stores to POKEY's AUDC1 at $A3F0 (`docs/functions.tsv`).
-- The registers, callers and the lists' reader: `func_A3CF` and `func_AA9D` in `src/code_A0A6.s` (the `(D_00E0),y` and
-  `(D_00E2),y` loads); the three callers load X with 0, 2 and 4 before the `jsr`.
+- The registers, callers and the lists' reader: `func_A3CF` and `DisplayListInterruptHandler13` in `src/code_A0A6.s` (the `(gPointer_E0),y` and
+  `(gPointer_E2),y` loads); the three callers load X with 0, 2 and 4 before the `jsr`.
 - The tunes: the pointers at `D_B6ED`+$00 to +$0B and the lists they point at, from +$0C to the last $FF at +$137;
-  the counts and frame totals are those lists stepped by `func_AA9D`'s rules with `func_AB8E`'s scaling.
-- Channel 4: the six blocks of `func_ABA1` from $B2BE to $B51B, each opening with a load of its flag and ending in
+  the counts and frame totals are those lists stepped by `DisplayListInterruptHandler13`'s rules with `func_AB8E`'s scaling.
+- Channel 4: the six blocks of `VerticalBlankDeferredHandler` from $B2BE to $B51B, each opening with a load of its flag and ending in
   stores to AUDF4 and AUDC4; the courses are those blocks stepped frame by frame from the start values in the code,
   the two tables at `D_B6ED`+$3ED and +$3F2 (five bytes each) and the four bytes the copy table puts at `D_0BA0`
   ($FF, $00, $0F, $0A, from `D_B6ED`+$8EC).

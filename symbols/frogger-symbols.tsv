@@ -1,5 +1,5 @@
 name	unit	kind	status	label	evidence
-func_A000	code_A000	function	matched	platform	the cartridge's start vector (GOCART, $BFFE) points at it
+CartridgeStart	code_A000	function	matched	platform	the cartridge's start vector (GOCART, $BFFE) points at it; renamed from func_A000
 func_A0A6	code_A0A6	function	matched	platform	it stores to the display register GRACTL at $A12D
 func_A170	code_A0A6	function	matched	platform	it stores to the display register NMIEN at $A226
 func_A22D	code_A0A6	function	matched	core	called from func_A0A6; it touches no audio or display register
@@ -16,25 +16,25 @@ func_B61A	code_A0A6	function	matched	core	called from func_A0A6, func_A640, func
 func_B69C	code_A0A6	function	matched	core	called from func_A22D, func_A640; it touches no audio or display register
 func_B6AF	code_A0A6	function	matched	core	called from func_A170; it touches no audio or display register
 func_B6DC	code_B6DC	function	matched	core	called from func_A170, func_A371, func_AA9D; it touches no audio or display register
-func_A6DD	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
+DisplayListInterruptHandler1	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A6DD
 func_A77C	code_A0A6	function	matched	core	called from func_A6DD, func_A70D, func_A781; it touches no audio or display register
-func_ABA1	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VVBLKD
+VerticalBlankDeferredHandler	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VVBLKD; renamed from func_ABA1
 func_B5A7	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
 func_B629	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
 func_B659	code_A0A6	function	matched	core	called from func_ABA1; it touches no audio or display register
-func_A640	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VKYBDI
-func_A70D	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_A73C	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_A781	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_A7A5	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
+KeyboardImmediateHandler	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VKYBDI; renamed from func_A640
+DisplayListInterruptHandler2	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A70D
+DisplayListInterruptHandler3	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A73C
+DisplayListInterruptHandler4	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A781
+DisplayListInterruptHandler5	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A7A5
 func_A7D0	code_A0A6	function	matched	core	called from func_A7D2; it touches no audio or display register
-func_A7D2	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_A814	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_A9F1	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
+DisplayListInterruptHandler6	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A7D2
+DisplayListInterruptHandler7	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A814
+DisplayListInterruptHandler8	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_A9F1
 func_AA37	code_A0A6	function	matched	core	called from func_A9F1, func_AA3C, func_AA60; it touches no audio or display register
-func_AA15	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_AA3C	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_AA60	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_AA84	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_AA9D	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST
+DisplayListInterruptHandler9	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_AA15
+DisplayListInterruptHandler10	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_AA3C
+DisplayListInterruptHandler11	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_AA60
+DisplayListInterruptHandler12	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_AA84
+DisplayListInterruptHandler13	code_A0A6	function	matched	platform	its address is stored to the interrupt vector VDSLST; renamed from func_AA9D
 func_AB8E	code_A0A6	function	matched	core	called from func_AA9D; it touches no audio or display register

@@ -1,7 +1,7 @@
 ; Clear POKEY, GTIA, ANTIC and the zero page, then copy the blocks the table at D_A066 lists
 ; (source words, then destination words at +6, lengths at +$22) until a zero length.
 ; Entry 0's source is never stepped, so it fills; entries past 2 read on from the last source.
-func_A000:
+CartridgeStart:
         lda     #$00
         tax
 @L_A003:
