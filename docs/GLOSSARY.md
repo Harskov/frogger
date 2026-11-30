@@ -18,5 +18,5 @@
 | clock | `D_0691`, 120 units at the start of a try, one fewer every 16 frames; drawn as the bar after TIME, one pixel a unit | `VerticalBlankDeferredHandler` at $B180-$B209 |
 | strip | the two unscrolled mode 6 lines between rows 4 and 5 (band 6), filled with the glyphs $03 and $04 | `func_A0A6`, the display list at $0700 |
 | status lines | the two mode 6 lines at the bottom: TIME and the clock's bar, then 1UP, 2UP and the two scores | the display list at $0700, `func_B659` |
-| state block | the bytes from $0600 or from $0620 that hold one player's tries, round, slots and score; `D_0070` points at the current one | `func_A170`, `func_A22D` |
+| state block | the bytes from $0600 or from $0620 that hold one player's tries, round, slots and score; `gPointer_70` points at the current one | `func_A170`, `func_A22D` |
 | systematic name | a name with no evidence: `func_<addr>`, `D_<addr>` for data and RAM | `include/ram.inc` |
