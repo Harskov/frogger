@@ -70,8 +70,8 @@ The effects share the one channel. The start of any other effect ends the hop's,
 ## Evidence
 
 - The label: `func_A3CF` stores to POKEY's AUDC1 at $A3F0 (`docs/functions.tsv`).
-- The registers, callers and the lists' reader: `func_A3CF` and `DisplayListInterruptHandler13` in `src/code_A0A6.s` (the `(gPointer_E0),y` and
-  `(gPointer_E2),y` loads); the three callers load X with 0, 2 and 4 before the `jsr`.
+- The registers, callers and the lists' reader: `func_A3CF` and `DisplayListInterruptHandler13` in `src/code_A0A6.s` (the `(D_00E0),y` and
+  `(D_00E2),y` loads); the three callers load X with 0, 2 and 4 before the `jsr`.
 - The tunes: the pointers at `D_B6ED`+$00 to +$0B and the lists they point at, from +$0C to the last $FF at +$137;
   the counts and frame totals are those lists stepped by `DisplayListInterruptHandler13`'s rules with `func_AB8E`'s scaling.
 - Channel 4: the six blocks of `VerticalBlankDeferredHandler` from $B2BE to $B51B, each opening with a load of its flag and ending in

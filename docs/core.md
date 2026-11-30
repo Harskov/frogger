@@ -21,7 +21,7 @@ The groups the code shows:
   `ARCHITECTURE.md`.
 - The score and the resets: `func_B659` writes a player's score, the three decimal bytes at +$0C to +$0E of a state
   block, as six digits. `func_B69C` ends a game: it clears the tries `D_069B`, each block's saved tries (`D_0600`,
-  `D_0620`) and `D_0078`, sets `gPointer_70` back to the first block and calls `func_A371`. `func_B6DC` resets the move
+  `D_0620`) and `D_0078`, sets `D_0070` back to the first block and calls `func_A371`. `func_B6DC` resets the move
   input: the keypad's move `D_054F`, the hop's step count `D_0552`, the count of frames the trigger has been up
   (`D_052E`), and `D_0530`, which it sets so that the stick's next move waits for a new press of the trigger.
 

@@ -35,25 +35,25 @@ func_A0A6:
         inx
         bne     @L_A0CC
         lda     #<(D_B6ED+$138)
-        sta     gPointer_D0
+        sta     D_00D0
         lda     #>(D_B6ED+$138)
-        sta     gPointerHi_D1
+        sta     D_00D1
         lda     #<D_3020
-        sta     gPointer_D2
+        sta     D_00D2
         lda     #>D_3020
-        sta     gPointerHi_D3
+        sta     D_00D3
         ldy     #$00
 @L_A0EB:
-        lda     (gPointer_D0),y
+        lda     (D_00D0),y
         tax
         lda     D_2980,x
-        sta     (gPointer_D2),y
+        sta     (D_00D2),y
         cmp     #$FF
         beq     @L_A100
         iny
         bne     @L_A0EB
-        inc     gPointerHi_D1
-        inc     gPointerHi_D3
+        inc     D_00D1
+        inc     D_00D3
         bne     @L_A0EB
 @L_A100:
         sed
@@ -150,7 +150,7 @@ func_A170:
         beq     @L_A1B5
         lda     #$D4
 @L_A1B5:
-        sta     gPlayfield2Colour_0524
+        sta     D_0524
         lda     #$00
         ldy     #$0F
 @L_A1BC:
@@ -159,18 +159,18 @@ func_A170:
         dey
         bpl     @L_A1BC
         sta     D_069E
-        sta     gPlayer2HorizontalPosition_0682
+        sta     D_0682
         sta     D_0683
-        sta     gPlayer2HorizontalPosition_0684
+        sta     D_0684
         sta     D_0695
-        sta     gPlayer2HorizontalPosition_0696
+        sta     D_0696
         lda     #$00
-        sta     gPointer_70
+        sta     D_0070
         lda     #$20
-        sta     gPointer_72
+        sta     D_0072
         lda     #$06
-        sta     gPointerHi_71
-        sta     gPointerHi_73
+        sta     D_0071
+        sta     D_0073
         lda     #$64
         sta     D_0622
         sta     D_0694
@@ -188,9 +188,9 @@ func_A170:
         sta     D_0610
         sta     D_0630
         lda     #$31
-        sta     gPointer_7A
+        sta     D_007A
         lda     #$05
-        sta     gPointerHi_7B
+        sta     D_007B
         lda     D_0612
         sta     D_0699
         lda     D_0613
@@ -201,7 +201,7 @@ func_A170:
         rts
 ; the lost try, once the per-frame handler has set D_0689: five frames from D_B6ED+$261/$26B (the sequence D_068A
 ; picks) into players 0 and 1 with func_A3C5 pauses, then one of the tries D_069B taken; two players (D_0074) with tries
-; left in the other block: the state blocks at gPointer_70/gPointer_72 are exchanged; else func_A371, or at none tune 2 and func_B69C
+; left in the other block: the state blocks at D_0070/D_0072 are exchanged; else func_A371, or at none tune 2 and func_B69C
 func_A22D:
         lda     D_0689
         bne     @L_A233
@@ -230,13 +230,13 @@ func_A22D:
 @L_A25D:
         tax
         lda     D_B6ED+$261,x
-        sta     gPointer_D8
+        sta     D_00D8
         lda     D_B6ED+$262,x
-        sta     gPointerHi_D9
+        sta     D_00D9
         lda     D_B6ED+$26B,x
-        sta     gPointer_DA
+        sta     D_00DA
         lda     D_B6ED+$26C,x
-        sta     gPointerHi_DB
+        sta     D_00DB
         tya
         ldy     D_068A
         bne     @L_A27B
@@ -250,9 +250,9 @@ func_A22D:
         ldx     D_0681
         ldy     #$00
 @L_A288:
-        lda     (gPointer_D8),y
+        lda     (D_00D8),y
         sta     D_2400,x
-        lda     (gPointer_DA),y
+        lda     (D_00DA),y
         sta     D_2500,x
         inx
         iny
@@ -271,7 +271,7 @@ func_A22D:
         lda     D_0074
         beq     @L_A2BD
         ldy     #$00
-        lda     (gPointer_72),y
+        lda     (D_0072),y
         bne     @L_A2CF
 @L_A2BD:
         lda     D_069B
@@ -285,45 +285,45 @@ func_A22D:
         rts
 @L_A2CF:
         lda     D_069B
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
+        sta     (D_0070),y
+        lda     (D_0072),y
         sta     D_069B
         ldx     #$00
         iny
 @L_A2DC:
         lda     D_0693,x
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
+        sta     (D_0070),y
+        lda     (D_0072),y
         sta     D_0693,x
         inx
         iny
         cpy     #$04
         bne     @L_A2ED
-        inx                             ; gPlayer2HorizontalPosition_0696 is not exchanged
+        inx                             ; D_0696 is not exchanged
 @L_A2ED:
         cpy     #$05
         bne     @L_A2DC
         lda     D_069E
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
+        sta     (D_0070),y
+        lda     (D_0072),y
         sta     D_069E
         iny
         lda     D_0540
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
+        sta     (D_0070),y
+        lda     (D_0072),y
         sta     D_0540
         lda     #>D_102A
-        sta     gPointerHi_D5
+        sta     D_00D5
         lda     #<D_102A
-        sta     gPointer_D4
+        sta     D_00D4
         ldx     #$00
         stx     D_007E
 @L_A312:
         iny
         ldx     D_007E
         lda     D_102A,x
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
+        sta     (D_0070),y
+        lda     (D_0072),y
         cmp     #$67
         bne     @L_A32B
         sty     D_007D
@@ -341,28 +341,28 @@ func_A22D:
         cmp     #$21
         bcc     @L_A312
         ldy     #$11
-        lda     gPointer_7A
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
-        sta     gPointer_7A
+        lda     D_007A
+        sta     (D_0070),y
+        lda     (D_0072),y
+        sta     D_007A
         iny
         lda     D_0699
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
+        sta     (D_0070),y
+        lda     (D_0072),y
         sta     D_0699
         iny
         lda     D_054E
-        sta     (gPointer_70),y
-        lda     (gPointer_72),y
+        sta     (D_0070),y
+        lda     (D_0072),y
         sta     D_054E
         ldx     D_0523
-        ldy     gPlayfield2Colour_0524
-        stx     gPlayfield2Colour_0524
+        ldy     D_0524
+        stx     D_0524
         sty     D_0523
-        ldx     gPointer_70
-        ldy     gPointer_72
-        stx     gPointer_72
-        sty     gPointer_70
+        ldx     D_0070
+        ldy     D_0072
+        stx     D_0072
+        sty     D_0070
         jsr     func_A371
         rts
 ; clears the pages at D_2400 and D_2500, sets players 0 and 1 to horizontal positions $78 and $80 and D_0681 to $CD,
@@ -419,18 +419,18 @@ func_A3C5:
         dey
         bne     @L_A3C8
         rts
-; takes two pointers from the table at D_B6ED by the index in X into gPointer_E0 and gPointer_E2 and keeps the index in D_2974;
+; takes two pointers from the table at D_B6ED by the index in X into D_00E0 and D_00E2 and keeps the index in D_2974;
 ; sets sound channels 1 and 2 to pure tone at volumes 5 and 3 ($A5, $A3) and zeroes the frequencies of channels 1-3;
 ; D_2873 gets 5 for index 0, 2 for index 2, else 4
 func_A3CF:
         lda     D_B6ED,x
-        sta     gPointer_E0
+        sta     D_00E0
         lda     D_B6ED+1,x
-        sta     gPointerHi_E1
+        sta     D_00E1
         lda     D_B6ED+6,x
-        sta     gPointer_E2
+        sta     D_00E2
         lda     D_B6ED+7,x
-        sta     gPointerHi_E3
+        sta     D_00E3
         stx     D_2974
         lda     #$01
         sta     D_296D
@@ -468,22 +468,22 @@ func_A41A:
         asl     a
         tax
         lda     D_B6ED+$424,x
-        sta     gPointer_B8
+        sta     D_00B8
         clc
         adc     #$60
-        sta     gPointer_BA
+        sta     D_00BA
         lda     D_B6ED+$425,x
-        sta     gPointerHi_B9
+        sta     D_00B9
         adc     #$00
-        sta     gPointerHi_BB
+        sta     D_00BB
         lda     D_33E5,x
-        sta     gPointer_BC
+        sta     D_00BC
         lda     D_33E6,x
-        sta     gPointerHi_BD
+        sta     D_00BD
         lda     D_33F7,x
-        sta     gPointer_BE
+        sta     D_00BE
         lda     D_33F8,x
-        sta     gPointerHi_BF
+        sta     D_00BF
         lda     #$00
         sta     D_0FFA
         sta     D_0FFB
@@ -492,23 +492,23 @@ func_A41A:
         asl     a
         tay
         lda     D_333B,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_333C,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         jsr     func_A62A
         lda     D_0693
         asl     a
         tay
         lda     D_3327,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_3328,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         bne     @L_A484
         jmp     @L_A50B
 @L_A484:
@@ -519,45 +519,45 @@ func_A41A:
         asl     a
         tay
         lda     D_331D,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_331E,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         bne     @L_A4B6
         lda     D_0693
         asl     a
         tay
         lda     D_3331,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_3332,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         jsr     func_A5DD
 @L_A4B6:
         ldy     D_0FFB
-        lda     (gPointer_BC),y
+        lda     (D_00BC),y
         ldy     D_0FFA
-        sta     (gPointer_B8),y
+        sta     (D_00B8),y
         ldy     D_0FFB
-        lda     (gPointer_BE),y
+        lda     (D_00BE),y
         ldy     D_0FFA
-        sta     (gPointer_BA),y
+        sta     (D_00BA),y
         inc     D_0FFA
         inc     D_0FFB
         lda     D_0693
         asl     a
         tay
         lda     D_3313,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_3314,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         cmp     D_0FFB
         bne     @L_A4B6
         lda     #$00
@@ -568,12 +568,12 @@ func_A41A:
         asl     a
         tay
         lda     D_3331,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_3332,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         jsr     func_A5DD
         jmp     @L_A4B6
 @L_A50B:
@@ -581,58 +581,58 @@ func_A41A:
         asl     a
         tay
         lda     D_331D,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_331E,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         beq     @L_A584
         lda     D_0693
         asl     a
         tay
         lda     D_3331,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_3332,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         jsr     func_A5DD
         txa
         asl     a
         tay
         lda     D_340A,y
-        sta     gPointerHi_BD
+        sta     D_00BD
         lda     D_3409,y
-        sta     gPointer_BC
+        sta     D_00BC
         lda     D_341C,y
-        sta     gPointerHi_BF
+        sta     D_00BF
         lda     D_341B,y
-        sta     gPointer_BE
+        sta     D_00BE
         lda     #$00
         sta     D_0FFB
 @L_A552:
         ldy     D_0FFB
-        lda     (gPointer_BC),y
+        lda     (D_00BC),y
         ldy     D_0FFA
-        sta     (gPointer_B8),y
+        sta     (D_00B8),y
         ldy     D_0FFB
-        lda     (gPointer_BE),y
+        lda     (D_00BE),y
         ldy     D_0FFA
-        sta     (gPointer_BA),y
+        sta     (D_00BA),y
         inc     D_0FFA
         inc     D_0FFB
         lda     D_0693
         asl     a
         tay
         lda     D_331D,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_331E,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         cmp     D_0FFB
         bne     @L_A552
 @L_A584:
@@ -643,47 +643,47 @@ func_A41A:
         ldx     #$10
 @L_A58E:
         lda     D_B6ED+$424,x
-        sta     gPointer_B8
+        sta     D_00B8
         clc
         adc     #$30
-        sta     gPointer_BC
+        sta     D_00BC
         lda     D_B6ED+$425,x
-        sta     gPointerHi_B9
+        sta     D_00B9
         adc     #$00
-        sta     gPointerHi_BD
+        sta     D_00BD
         ldy     #$2F
 @L_A5A3:
-        lda     (gPointer_B8),y
-        sta     (gPointer_BC),y
+        lda     (D_00B8),y
+        sta     (D_00BC),y
         dey
         bpl     @L_A5A3
-        lda     gPointer_B8
+        lda     D_00B8
         clc
         adc     #$60
-        sta     gPointer_B8
-        lda     gPointerHi_B9
+        sta     D_00B8
+        lda     D_00B9
         adc     #$00
-        sta     gPointerHi_B9
-        lda     gPointer_BC
+        sta     D_00B9
+        lda     D_00BC
         clc
         adc     #$60
-        sta     gPointer_BC
-        lda     gPointerHi_BD
+        sta     D_00BC
+        lda     D_00BD
         adc     #$00
-        sta     gPointerHi_BD
+        sta     D_00BD
         ldy     #$2F
 @L_A5C6:
-        lda     (gPointer_B8),y
-        sta     (gPointer_BC),y
+        lda     (D_00B8),y
+        sta     (D_00BC),y
         dey
         bpl     @L_A5C6
         dex
         dex
         bpl     @L_A58E
         lda     #$00
-        sta     gPlayer2HorizontalPosition_0682
+        sta     D_0682
         sta     D_0683
-        sta     gPlayer2HorizontalPosition_0696
+        sta     D_0696
         rts
 ; stores A in D_0FF9 as the clear count; X below 4 clears that many bytes through func_A62D;
 ; X of 4 or 7 clears, then puts $0D at the last cleared index; any other X puts $0D at D_0FFA, steps past it,
@@ -700,47 +700,47 @@ func_A5DD:
         asl     a
         tay
         lda     D_3331,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_3332,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         jsr     func_A62D
         dey
         lda     #$0D
-        sta     (gPointer_B8),y
-        sta     (gPointer_BA),y
+        sta     (D_00B8),y
+        sta     (D_00BA),y
         rts
 @L_A608:
         ldy     D_0FFA
         lda     #$0D
-        sta     (gPointer_B8),y
-        sta     (gPointer_BA),y
+        sta     (D_00B8),y
+        sta     (D_00BA),y
         inc     D_0FFA
         lda     D_0693
         asl     a
         tay
         lda     D_3331,y
-        sta     gPointer_9E
+        sta     D_009E
         lda     D_3332,y
-        sta     gPointerHi_9F
+        sta     D_009F
         txa
         tay
-        lda     (gPointer_9E),y
+        lda     (D_009E),y
         sec
         sbc     #$01
         ; no rts: the count in A falls through into func_A62A
 ; stores the accumulator in D_0FF9 and falls through into func_A62D
 func_A62A:
         sta     D_0FF9
-; clears a run of bytes through both pointers at gPointer_B8 and gPointer_BA, starting at the index in D_0FFA, for D_0FF9 bytes
+; clears a run of bytes through both pointers at D_00B8 and D_00BA, starting at the index in D_0FFA, for D_0FF9 bytes
 func_A62D:
         ldy     D_0FFA
 @L_A630:
         lda     #$00
-        sta     (gPointer_B8),y
-        sta     (gPointer_BA),y
+        sta     (D_00B8),y
+        sta     (D_00BA),y
         iny
         dec     D_0FF9
         bne     @L_A630
@@ -788,7 +788,7 @@ KeyboardImmediateHandler:
         ldx     #$D0
 @L_A683:
         sty     D_0074
-        stx     gPlayfield2Colour_0524
+        stx     D_0524
         jsr     func_B69C
         jmp     @L_A6D2
 @L_A68E:
@@ -801,7 +801,7 @@ KeyboardImmediateHandler:
 @L_A69B:
         sta     D_0699
         ldy     #$12
-        sta     (gPointer_70),y
+        sta     (D_0070),y
         bpl     @L_A6D2                 ; always taken: A is 0 or 2
 @L_A6A4:
         cmp     #$05
@@ -810,7 +810,7 @@ KeyboardImmediateHandler:
         eor     #$FF
         sta     D_054E
         ldy     #$13
-        sta     (gPointer_70),y
+        sta     (D_0070),y
         jmp     @L_A6D2
 @L_A6B7:
         ldx     #$FC
@@ -836,8 +836,8 @@ KeyboardImmediateHandler:
         tax
         pla
         rti
-; display list interrupt: sets playfield colours 0-2 from D_0501-gPlayfield2Colour_0503 after WSYNC, the character base to $2000 and
-; players 2 and 3 from gPlayer2HorizontalPosition_0692 and 8 to its right; the next handler is $A70D, its low byte stored here and its high
+; display list interrupt: sets playfield colours 0-2 from D_0501-D_0503 after WSYNC, the character base to $2000 and
+; players 2 and 3 from D_0692 and 8 to its right; the next handler is $A70D, its low byte stored here and its high
 ; byte ($A7, in A) by func_A77C, which also returns from the interrupt
 DisplayListInterruptHandler1:
         pha
@@ -848,11 +848,11 @@ DisplayListInterruptHandler1:
         sta     COLPF1
         lda     #$20
         sta     CHBASE
-        lda     gPlayfield0Colour_0502
+        lda     D_0502
         sta     COLPF0
-        lda     gPlayfield2Colour_0503
+        lda     D_0503
         sta     COLPF2
-        lda     gPlayer2HorizontalPosition_0692
+        lda     D_0692
         sta     HPOSP2
         clc
         adc     #$08
@@ -860,7 +860,7 @@ DisplayListInterruptHandler1:
         lda     #$A7
         bne     func_A77C
 ; second handler of the display list interrupt chain: from its line the playfield is wide ($3F into DMACTL),
-; scrolled by D_0080, the background from gBackgroundColour and playfield colours 0-2 from gPlayfield0Colour_0508, gPlayfield1Colour_0506 and gPlayfield2Colour_0507; the next
+; scrolled by D_0080, the background from D_0504 and playfield colours 0-2 from D_0508, D_0506 and D_0507; the next
 ; handler is DisplayListInterruptHandler3
 DisplayListInterruptHandler2:
         pha
@@ -869,20 +869,20 @@ DisplayListInterruptHandler2:
         lda     D_0080
         sta     WSYNC
         sta     HSCROL
-        lda     gBackgroundColour
+        lda     D_0504
         sta     COLBK
         lda     #$3F
         sta     DMACTL
-        lda     gPlayfield1Colour_0506
+        lda     D_0506
         sta     COLPF1
-        lda     gPlayfield2Colour_0507
+        lda     D_0507
         sta     COLPF2
-        lda     gPlayfield0Colour_0508
+        lda     D_0508
         sta     COLPF0
         lda     #>DisplayListInterruptHandler3
         bne     func_A77C
 ; third handler: its band is scrolled by D_0081 and takes playfield colours 0 and 2 from tables indexed by D_0693;
-; players 2 and 3 move to gPlayer2HorizontalPosition_0682. X is kept in D_199B because the interrupt saved only A. Falls through into func_A77C
+; players 2 and 3 move to D_0682. X is kept in D_199B because the interrupt saved only A. Falls through into func_A77C
 DisplayListInterruptHandler3:
         pha
         lda     #<DisplayListInterruptHandler4
@@ -890,7 +890,7 @@ DisplayListInterruptHandler3:
         lda     D_0081
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayfield1Colour_0509
+        lda     D_0509
         sta     COLPF1
         stx     D_199B
         ldx     D_0693
@@ -899,12 +899,12 @@ DisplayListInterruptHandler3:
         lda     D_04F6,x
         sta     COLPF2
         ldx     D_199B
-        lda     gPlayer2HorizontalPosition_0682
+        lda     D_0682
         sta     HPOSP2
         clc
         adc     #$08
         sta     HPOSP3
-        lda     gPlayerMissile2Colour_0520
+        lda     D_0520
         sta     COLPM2
         sta     COLPM3
         lda     #>DisplayListInterruptHandler4
@@ -913,7 +913,7 @@ func_A77C:
         sta     VDSLST+1
         pla
         rti
-; fourth handler: its band is scrolled by D_0082 and coloured from gPlayfield0Colour_050A-gPlayfield1Colour_050C; the next handler is DisplayListInterruptHandler5
+; fourth handler: its band is scrolled by D_0082 and coloured from D_050A-D_050C; the next handler is DisplayListInterruptHandler5
 DisplayListInterruptHandler4:
         pha
         lda     #<DisplayListInterruptHandler5
@@ -921,15 +921,15 @@ DisplayListInterruptHandler4:
         lda     D_0082
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayfield2Colour_050B
+        lda     D_050B
         sta     COLPF2
-        lda     gPlayfield0Colour_050A
+        lda     D_050A
         sta     COLPF0
-        lda     gPlayfield1Colour_050C
+        lda     D_050C
         sta     COLPF1
         lda     #>DisplayListInterruptHandler5
         bne     func_A77C
-; fifth handler: its band is scrolled by D_0083; players 2 and 3 move to gPlayer2HorizontalPosition_0696 in colour gPlayerMissile2Colour_0522;
+; fifth handler: its band is scrolled by D_0083; players 2 and 3 move to D_0696 in colour D_0522;
 ; falls through into func_A7D0, whose branch reaches the shared tail
 DisplayListInterruptHandler5:
         pha
@@ -938,15 +938,15 @@ DisplayListInterruptHandler5:
         lda     D_0083
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayer2HorizontalPosition_0696
+        lda     D_0696
         sta     HPOSP2
         clc
         adc     #$08
         sta     HPOSP3
-        lda     gPlayerMissile2Colour_0522
+        lda     D_0522
         sta     COLPM2
         sta     COLPM3
-        lda     gPlayfield1Colour_050D
+        lda     D_050D
         sta     COLPF1
         lda     #>DisplayListInterruptHandler6
 ; a relay to the shared tail func_A77C: DisplayListInterruptHandler5 falls through into it, and DisplayListInterruptHandler6's own branch would land 152 bytes
@@ -954,7 +954,7 @@ DisplayListInterruptHandler5:
 func_A7D0:
         bne     func_A77C
 ; sixth handler: its band is scrolled by D_0084 and takes playfield colours 0 and 2 from tables indexed by D_0693;
-; players 2 and 3 move to gPlayer2HorizontalPosition_0684 in colour gPlayerMissile2Colour_0521. X is kept in D_199B; the next handler is DisplayListInterruptHandler7, its high byte
+; players 2 and 3 move to D_0684 in colour D_0521. X is kept in D_199B; the next handler is DisplayListInterruptHandler7, its high byte
 ; passed through func_A7D0 to the shared tail
 DisplayListInterruptHandler6:
         pha
@@ -963,7 +963,7 @@ DisplayListInterruptHandler6:
         lda     D_0084
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayfield1Colour_050E
+        lda     D_050E
         sta     COLPF1
         stx     D_199B
         ldx     D_0693
@@ -972,12 +972,12 @@ DisplayListInterruptHandler6:
         lda     D_04F1,x
         sta     COLPF2
         ldx     D_199B
-        lda     gPlayer2HorizontalPosition_0684
+        lda     D_0684
         sta     HPOSP2
         clc
         adc     #$08
         sta     HPOSP3
-        lda     gPlayerMissile2Colour_0521
+        lda     D_0521
         sta     COLPM2
         sta     COLPM3
         lda     #>DisplayListInterruptHandler7
@@ -994,7 +994,7 @@ DisplayListInterruptHandler7:
         sta     CHBASE
         stx     D_199B
         ldx     D_0693
-        lda     gPlayfield3Colour_04FB,x
+        lda     D_04FB,x
         sta     COLPF3
         lda     #<DisplayListInterruptHandler8
         sta     VDSLST
@@ -1166,43 +1166,43 @@ DisplayListInterruptHandler7:
         lda     D_0683
         bmi     @L_A9A3
         lda     #<(D_B6ED+$343)
-        sta     gPointer_E6
+        sta     D_00E6
         lda     #>(D_B6ED+$343)
-        sta     gPointerHi_E7
+        sta     D_00E7
         jmp     @L_A9AB
 @L_A9A3:
         lda     #<(D_B6ED+$383)
-        sta     gPointer_E6
+        sta     D_00E6
         lda     #>(D_B6ED+$383)
-        sta     gPointerHi_E7
+        sta     D_00E7
 @L_A9AB:
-        lda     gRandomNumber
+        lda     D_0685
         bmi     @L_A9BB
         lda     #<(D_B6ED+$343)
-        sta     gPointer_E8
+        sta     D_00E8
         lda     #>(D_B6ED+$343)
-        sta     gPointerHi_E9
+        sta     D_00E9
         jmp     @L_A9C3
 @L_A9BB:
         lda     #<(D_B6ED+$383)
-        sta     gPointer_E8
+        sta     D_00E8
         lda     #>(D_B6ED+$383)
-        sta     gPointerHi_E9
+        sta     D_00E9
 @L_A9C3:
         ldx     #$00
 @L_A9C5:
         ldy     D_199A
-        lda     (gPointer_E6),y
+        lda     (D_00E6),y
         sta     D_2653,x
-        lda     (gPointer_E8),y
+        lda     (D_00E8),y
         sta     D_2684,x
         tya
         clc
         adc     #$20
         tay
-        lda     (gPointer_E6),y
+        lda     (D_00E6),y
         sta     D_2753,x
-        lda     (gPointer_E8),y
+        lda     (D_00E8),y
         sta     D_2784,x
         inc     D_199A
         inx
@@ -1213,7 +1213,7 @@ DisplayListInterruptHandler7:
         ldx     D_199B
         pla
         rti
-; eighth handler: its band is scrolled by D_0085 and coloured from gPlayfield0Colour_0512-gPlayfield2Colour_0514; the next handler is DisplayListInterruptHandler9
+; eighth handler: its band is scrolled by D_0085 and coloured from D_0512-D_0514; the next handler is DisplayListInterruptHandler9
 DisplayListInterruptHandler8:
         pha
         lda     #<DisplayListInterruptHandler9
@@ -1221,15 +1221,15 @@ DisplayListInterruptHandler8:
         lda     D_0085
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayfield0Colour_0512
+        lda     D_0512
         sta     COLPF0
-        lda     gPlayfield1Colour_0513
+        lda     D_0513
         sta     COLPF1
-        lda     gPlayfield2Colour_0514
+        lda     D_0514
         sta     COLPF2
         lda     #>DisplayListInterruptHandler9
         bne     func_AA37
-; ninth handler: its band is scrolled by D_0086 and coloured from gPlayfield0Colour_0515-gPlayfield2Colour_0517; falls through into func_AA37
+; ninth handler: its band is scrolled by D_0086 and coloured from D_0515-D_0517; falls through into func_AA37
 DisplayListInterruptHandler9:
         pha
         lda     #<DisplayListInterruptHandler10
@@ -1237,11 +1237,11 @@ DisplayListInterruptHandler9:
         lda     D_0086
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayfield0Colour_0515
+        lda     D_0515
         sta     COLPF0
-        lda     gPlayfield1Colour_0516
+        lda     D_0516
         sta     COLPF1
-        lda     gPlayfield2Colour_0517
+        lda     D_0517
         sta     COLPF2
         lda     #>DisplayListInterruptHandler10
 ; last step of a display list interrupt handler in the lower half: a copy of func_A77C's, which is out of branch range
@@ -1250,7 +1250,7 @@ func_AA37:
         sta     VDSLST+1
         pla
         rti
-; tenth handler: its band is scrolled by D_0087 and coloured from gPlayfield0Colour_0518-gPlayfield2Colour_051A; the next handler is DisplayListInterruptHandler11
+; tenth handler: its band is scrolled by D_0087 and coloured from D_0518-D_051A; the next handler is DisplayListInterruptHandler11
 DisplayListInterruptHandler10:
         pha
         lda     #<DisplayListInterruptHandler11
@@ -1258,15 +1258,15 @@ DisplayListInterruptHandler10:
         lda     D_0087
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayfield2Colour_051A
+        lda     D_051A
         sta     COLPF2
-        lda     gPlayfield0Colour_0518
+        lda     D_0518
         sta     COLPF0
-        lda     gPlayfield1Colour_0519
+        lda     D_0519
         sta     COLPF1
         lda     #>DisplayListInterruptHandler11
         bne     func_AA37
-; eleventh handler: its band is scrolled by D_0088 and coloured from gPlayfield0Colour_051B-gPlayfield2Colour_051D; the next handler is DisplayListInterruptHandler12
+; eleventh handler: its band is scrolled by D_0088 and coloured from D_051B-D_051D; the next handler is DisplayListInterruptHandler12
 DisplayListInterruptHandler11:
         pha
         lda     #<DisplayListInterruptHandler12
@@ -1274,36 +1274,36 @@ DisplayListInterruptHandler11:
         lda     D_0088
         sta     WSYNC
         sta     HSCROL
-        lda     gPlayfield0Colour_051B
+        lda     D_051B
         sta     COLPF0
-        lda     gPlayfield1Colour_051C
+        lda     D_051C
         sta     COLPF1
-        lda     gPlayfield2Colour_051D
+        lda     D_051D
         sta     COLPF2
         lda     #>DisplayListInterruptHandler12
         bne     func_AA37
-; twelfth handler: the background colour D_051E and playfield colour 3 from gPlayfield3Colour_0525 from its line, with no scroll;
+; twelfth handler: the background colour D_051E and playfield colour 3 from D_0525 from its line, with no scroll;
 ; the next handler is DisplayListInterruptHandler13
 DisplayListInterruptHandler12:
         pha
         lda     D_051E
         sta     WSYNC
         sta     COLBK
-        lda     gPlayfield3Colour_0525
+        lda     D_0525
         sta     COLPF3
         lda     #<DisplayListInterruptHandler13
         sta     VDSLST
         lda     #>DisplayListInterruptHandler13
         bne     func_AA37
 ; last handler (no next vector): playfield colours 3 and 2, then channels 1 and 2 step through the frequency and length
-; pairs at gPointer_E0 and gPointer_E2 (func_A3CF); unless a length had its top bit set, channel 1 fades while its count runs 5 to 2
+; pairs at D_00E0 and D_00E2 (func_A3CF); unless a length had its top bit set, channel 1 fades while its count runs 5 to 2
 ; and channel 2 goes quiet below 4. $FF on channel 1 sets D_069C and D_069A (silence), at index 4 calling func_B6DC, func_B61A
 DisplayListInterruptHandler13:
         pha
         lda     D_0523
         sta     WSYNC
         sta     COLPF3
-        lda     gPlayfield2Colour_0524
+        lda     D_0524
         sta     COLPF2
         sty     D_296B
         stx     D_296C
@@ -1322,14 +1322,14 @@ DisplayListInterruptHandler13:
         bne     @L_AB10
         ldy     #$00
         sty     D_2971
-        lda     (gPointer_E0),y
+        lda     (D_00E0),y
         cmp     #$FF
         bne     @L_AAE1
         jmp     @L_AB71
 @L_AAE1:
         sta     AUDF1
         iny
-        lda     (gPointer_E0),y
+        lda     (D_00E0),y
         bpl     @L_AAF2
         and     #$7F
         pha
@@ -1340,15 +1340,15 @@ DisplayListInterruptHandler13:
         jsr     func_AB8E
         sta     D_296D
         lda     #$A5
-        sta     gChannel1AudioControl
+        sta     D_296F
         sta     AUDC1
-        lda     gPointer_E0
+        lda     D_00E0
         clc
         adc     #$02
-        sta     gPointer_E0
-        lda     gPointerHi_E1
+        sta     D_00E0
+        lda     D_00E1
         adc     #$00
-        sta     gPointerHi_E1
+        sta     D_00E1
         jmp     @L_AB26
 @L_AB10:
         cmp     #$06
@@ -1357,8 +1357,8 @@ DisplayListInterruptHandler13:
         bcc     @L_AB26
         lda     D_2971
         bne     @L_AB26
-        dec     gChannel1AudioControl
-        lda     gChannel1AudioControl
+        dec     D_296F
+        lda     D_296F
         sta     AUDC1
 @L_AB26:
         dec     D_296E
@@ -1366,12 +1366,12 @@ DisplayListInterruptHandler13:
         bne     @L_AB60
         ldy     #$00
         sty     D_2972
-        lda     (gPointer_E2),y
+        lda     (D_00E2),y
         cmp     #$FF
         beq     @L_AB86
         sta     AUDF2
         iny
-        lda     (gPointer_E2),y
+        lda     (D_00E2),y
         bpl     @L_AB4A
         and     #$7F
         pha
@@ -1381,13 +1381,13 @@ DisplayListInterruptHandler13:
 @L_AB4A:
         jsr     func_AB8E
         sta     D_296E
-        lda     gPointer_E2
+        lda     D_00E2
         clc
         adc     #$02
-        sta     gPointer_E2
-        lda     gPointerHi_E3
+        sta     D_00E2
+        lda     D_00E3
         adc     #$00
-        sta     gPointerHi_E3
+        sta     D_00E3
         jmp     @L_AB86
 @L_AB60:
         cmp     #$04
@@ -1436,7 +1436,7 @@ VerticalBlankDeferredHandler:
         inc     D_052F
 @L_ABA9:
         ldy     #$0F
-        lda     (gPointer_70),y
+        lda     (D_0070),y
         tax
         clc
         adc     #$04
@@ -1466,7 +1466,7 @@ VerticalBlankDeferredHandler:
         lda     RANDOM
         and     #$1F
         ldy     #$10
-        adc     (gPointer_70),y
+        adc     (D_0070),y
         sta     D_0694
         lda     D_0695
         bne     @L_ABFC
@@ -1487,7 +1487,7 @@ VerticalBlankDeferredHandler:
         ldy     #$00
 @L_AC0F:
         lda     D_B6ED+$44B,x
-        sta     (gPointer_7A),y
+        sta     (D_007A),y
         inx
         iny
         cpy     #$08
@@ -1501,21 +1501,21 @@ VerticalBlankDeferredHandler:
         ldx     #$02
 @L_AC28:
         stx     D_0540
-        lda     gPlayer2HorizontalPosition_0684
+        lda     D_0684
         bne     @L_AC36
         lda     RANDOM
-        sta     gRandomNumber
+        sta     D_0685
 @L_AC36:
         dec     D_36CE
         bne     @L_AC4E
         lda     #$02
         sta     D_36CE
-        lda     gRandomNumber
+        lda     D_0685
         bpl     @L_AC4B
-        dec     gPlayer2HorizontalPosition_0684
+        dec     D_0684
         jmp     @L_AC4E
 @L_AC4B:
-        inc     gPlayer2HorizontalPosition_0684
+        inc     D_0684
 @L_AC4E:
         lda     D_0681
         sec
@@ -1544,7 +1544,7 @@ VerticalBlankDeferredHandler:
 @L_AC7D:
         txa
         tay
-        lda     (gPointer_7A),y
+        lda     (D_007A),y
         cpx     #$06
         beq     @L_AC89
         clc
@@ -1566,11 +1566,11 @@ VerticalBlankDeferredHandler:
 @L_ACA9:
         cpx     #$02
         bne     @L_ACCB
-        lda     gPlayer2HorizontalPosition_0682
+        lda     D_0682
         beq     @L_ACCB
         clc
         adc     D_053A,x
-        sta     gPlayer2HorizontalPosition_0682
+        sta     D_0682
         cmp     #$21
         bcs     @L_ACC2
         lda     #$E1
@@ -1580,15 +1580,15 @@ VerticalBlankDeferredHandler:
         bcc     @L_ACCB
         lda     #$21
 @L_ACC8:
-        sta     gPlayer2HorizontalPosition_0682
+        sta     D_0682
 @L_ACCB:
         cpx     #$03
         bne     @L_ACED
-        lda     gPlayer2HorizontalPosition_0696
+        lda     D_0696
         beq     @L_ACED
         clc
         adc     D_053A,x
-        sta     gPlayer2HorizontalPosition_0696
+        sta     D_0696
         cmp     #$21
         bcs     @L_ACE4
         lda     #$E1
@@ -1598,7 +1598,7 @@ VerticalBlankDeferredHandler:
         bcc     @L_ACED
         lda     #$21
 @L_ACEA:
-        sta     gPlayer2HorizontalPosition_0696
+        sta     D_0696
 @L_ACED:
         lda     D_0080,x
         clc
@@ -1612,13 +1612,13 @@ VerticalBlankDeferredHandler:
         txa
         tay
         lda     D_B6ED+$409,y
-        sta     gPointer_C0
+        sta     D_00C0
         clc
         adc     #$03
-        sta     gPointer_C2
+        sta     D_00C2
         lda     #$07
-        sta     gPointerHi_C1
-        sta     gPointerHi_C3
+        sta     D_00C1
+        sta     D_00C3
         ldy     #$00
         pla
         cmp     #$00
@@ -1626,16 +1626,16 @@ VerticalBlankDeferredHandler:
         clc
         adc     #$04
         sta     D_0080,x
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         clc
         adc     #$01
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
         iny
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         adc     #$00
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
         dey
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         sec
         sbc     D_B6ED+$412,x
         sec
@@ -1643,52 +1643,52 @@ VerticalBlankDeferredHandler:
         bcc     @L_AD43
         clc
         adc     D_B6ED+$412,x
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
         iny
         lda     D_B6ED+$41B,x
         adc     #$00
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
 @L_AD43:
         jmp     @L_AD78
 @L_AD46:
         sec
         sbc     #$04
         sta     D_0080,x
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         sec
         sbc     #$01
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
         iny
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         sbc     #$00
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
         dey
         cmp     D_B6ED+$41B,x
         bcc     @L_AD6A
         bne     @L_AD78
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         cmp     D_B6ED+$412,x
         bcc     @L_AD6A
         bne     @L_AD78
 @L_AD6A:
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         clc
         adc     #$30
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
         iny
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         adc     #$00
-        sta     (gPointer_C0),y
+        sta     (D_00C0),y
 @L_AD78:
         ldy     #$00
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         clc
         adc     #$60
-        sta     (gPointer_C2),y
+        sta     (D_00C2),y
         iny
-        lda     (gPointer_C0),y
+        lda     (D_00C0),y
         adc     #$00
-        sta     (gPointer_C2),y
+        sta     (D_00C2),y
 @L_AD88:
         dex
         bmi     @L_AD8E
@@ -1729,7 +1729,7 @@ VerticalBlankDeferredHandler:
         jmp     @L_AE56
 @L_ADD2:
         ldy     #$0F
-        lda     (gPointer_70),y
+        lda     (D_0070),y
         asl     a
         tay
         ldx     #$FC
@@ -1801,23 +1801,23 @@ VerticalBlankDeferredHandler:
         beq     @L_AE8E
         bmi     @L_AE7A
         lda     #<D_3020
-        sta     gPointer_D2
+        sta     D_00D2
         lda     #>D_3020
-        sta     gPointerHi_D3
+        sta     D_00D3
         lda     D_B6ED+$289,x
-        sta     gPointer_D0
+        sta     D_00D0
         lda     D_B6ED+$28A,x
-        sta     gPointerHi_D1
+        sta     D_00D1
         bne     @L_AEAE
 @L_AE7A:
         lda     #<(D_B6ED+$138)
-        sta     gPointer_D0
+        sta     D_00D0
         lda     #>(D_B6ED+$138)
-        sta     gPointerHi_D1
+        sta     D_00D1
         lda     D_B6ED+$28D,x
-        sta     gPointer_D2
+        sta     D_00D2
         lda     D_B6ED+$28E,x
-        sta     gPointerHi_D3
+        sta     D_00D3
         bne     @L_AEAE
 @L_AE8E:
         lda     D_0551
@@ -1829,13 +1829,13 @@ VerticalBlankDeferredHandler:
         tax
 @L_AE9A:
         lda     D_B6ED+$291,x
-        sta     gPointer_D0
+        sta     D_00D0
         lda     D_B6ED+$292,x
-        sta     gPointerHi_D1
+        sta     D_00D1
         lda     D_B6ED+$295,x
-        sta     gPointer_D2
+        sta     D_00D2
         lda     D_B6ED+$296,x
-        sta     gPointerHi_D3
+        sta     D_00D3
 @L_AEAE:
         lda     D_0686
         beq     @L_AED0
@@ -1856,9 +1856,9 @@ VerticalBlankDeferredHandler:
         tax
         ldy     #$15
 @L_AED6:
-        lda     (gPointer_D0),y
+        lda     (D_00D0),y
         sta     D_2400,x
-        lda     (gPointer_D2),y
+        lda     (D_00D2),y
         sta     D_2500,x
         inx
         dey
@@ -1941,7 +1941,7 @@ VerticalBlankDeferredHandler:
         bne     @L_AF9B
         lda     D_0680
         sec
-        sbc     gPlayer2HorizontalPosition_0682
+        sbc     D_0682
         ldx     D_0683
         bpl     @L_AF91
         clc
@@ -1960,20 +1960,20 @@ VerticalBlankDeferredHandler:
         bne     @L_AFD2
         lda     D_0680
         sec
-        sbc     gPlayer2HorizontalPosition_0696
+        sbc     D_0696
         clc
         adc     #$02
         cmp     #$04
         bcs     @L_AFD2
         lda     #$00
-        sta     gPlayer2HorizontalPosition_0696
+        sta     D_0696
         sta     D_0686
         jsr     func_B6DC
         lda     RANDOM
         and     #$0F
         adc     #$64
         sta     D_0697
-        lda     gPlayerMissile2Colour_0522
+        lda     D_0522
         sta     D_0008
         sta     D_0009
         sta     D_0698
@@ -2017,14 +2017,14 @@ VerticalBlankDeferredHandler:
         cmp     #$60
         beq     @L_B026
         iny
-        lda     (gPointer_D4),y
+        lda     (D_00D4),y
         cmp     #$60
         beq     @L_B026
         jmp     @L_B171
 @L_B026:
         iny
         iny
-        lda     (gPointer_D4),y
+        lda     (D_00D4),y
         dey
         dey
         cmp     #$6E
@@ -2037,7 +2037,7 @@ VerticalBlankDeferredHandler:
         and     #$F0
         clc
         adc     #$08
-        sta     gPlayer2HorizontalPosition_0692
+        sta     D_0692
         lda     #$02
         sta     D_068E
         lda     #$FF
@@ -2058,7 +2058,7 @@ VerticalBlankDeferredHandler:
         and     #$F0
         clc
         adc     #$08
-        sta     gPlayer2HorizontalPosition_0692
+        sta     D_0692
         lda     #$00
         sta     D_0698
 @L_B075:
@@ -2125,12 +2125,12 @@ VerticalBlankDeferredHandler:
         adc     D_0690
         sta     D_0690
         ldy     #$10
-        lda     (gPointer_70),y
+        lda     (D_0070),y
         cmp     #$06
         bcc     @L_B106
         sec
         sbc     #$0A
-        sta     (gPointer_70),y
+        sta     (D_0070),y
 @L_B106:
         jsr     func_A371
         jmp     @L_B180
@@ -2165,8 +2165,8 @@ VerticalBlankDeferredHandler:
         bne     @L_B180
         lda     D_0680
         sec
-        sbc     gPlayer2HorizontalPosition_0684
-        ldx     gRandomNumber
+        sbc     D_0684
+        ldx     D_0685
         bpl     @L_B159
         clc
         adc     #$09
@@ -2199,7 +2199,7 @@ VerticalBlankDeferredHandler:
         cmp     #$78
         bne     @L_B1A9
         lda     #$34
-        sta     gPlayfield3Colour_0525
+        sta     D_0525
         lda     #$C2
         ldy     #$0D
 @L_B194:
@@ -2232,7 +2232,7 @@ VerticalBlankDeferredHandler:
         cmp     #$14
         bne     @L_B1D9
         lda     #$30
-        sta     gPlayfield3Colour_0525
+        sta     D_0525
         lda     #$01
         sta     D_06F1
 @L_B1D9:
@@ -2299,32 +2299,32 @@ VerticalBlankDeferredHandler:
         sed
         lda     D_068F
         clc
-        adc     (gPointer_70),y
-        sta     (gPointer_70),y
+        adc     (D_0070),y
+        sta     (D_0070),y
         iny
-        lda     (gPointer_70),y
+        lda     (D_0070),y
         adc     D_0690
-        sta     (gPointer_70),y
+        sta     (D_0070),y
         iny
-        lda     (gPointer_70),y
+        lda     (D_0070),y
         adc     #$00
-        sta     (gPointer_70),y
+        sta     (D_0070),y
         cld
         lda     #$00
         sta     D_068F
         sta     D_0690
         sta     D_068E
         lda     #>D_0600
-        sta     gPointerHi_77
+        sta     D_0077
         ldx     #$B5
         lda     #<D_0600
-        sta     gPointer_76
+        sta     D_0076
         lda     #$D0
         sta     D_007C
         jsr     func_B659
         ldx     #$C0
         lda     #<D_0620
-        sta     gPointer_76
+        sta     D_0076
         lda     #$90
         sta     D_007C
         jsr     func_B659
@@ -2353,9 +2353,9 @@ VerticalBlankDeferredHandler:
         lda     D_0DA3
         beq     @L_B2BB
         dec     D_0DA3
-        ldy     gPlayer2HorizontalPosition_0692
+        ldy     D_0692
 @L_B2BB:
-        sty     gPlayer2HorizontalPosition_0692
+        sty     D_0692
         lda     D_06F0
         beq     @L_B2DB
         lda     #$00
@@ -2631,11 +2631,11 @@ VerticalBlankDeferredHandler:
         beq     @L_B52E
         lda     D_069E
         bne     @L_B52E
-        sta     gPlayer2HorizontalPosition_0682
-        sta     gPlayer2HorizontalPosition_0684
+        sta     D_0682
+        sta     D_0684
         jmp     @L_B585
 @L_B52E:
-        lda     gPlayer2HorizontalPosition_0682
+        lda     D_0682
         bne     @L_B54D
         ldy     #$03
         ldx     #$21
@@ -2646,7 +2646,7 @@ VerticalBlankDeferredHandler:
         jmp     @L_B585
 @L_B543:
         lda     #$21
-        sta     gPlayer2HorizontalPosition_0682
+        sta     D_0682
         lda     #$01
         sta     D_0683
 @L_B54D:
@@ -2662,7 +2662,7 @@ VerticalBlankDeferredHandler:
 @L_B562:
         txa
         clc
-        adc     gPlayer2HorizontalPosition_0682
+        adc     D_0682
         tax
         lda     #$16
         jsr     func_B5A7
@@ -2674,14 +2674,14 @@ VerticalBlankDeferredHandler:
 @L_B578:
         stx     D_0683
 @L_B57B:
-        lda     gPlayer2HorizontalPosition_0682
+        lda     D_0682
         clc
         adc     D_0683
-        sta     gPlayer2HorizontalPosition_0682
+        sta     D_0682
 @L_B585:
         lda     D_0697
         bne     @L_B5A1
-        lda     gPlayer2HorizontalPosition_0696
+        lda     D_0696
         bne     @L_B5A1
         lda     #$1C
         ldx     #$21
@@ -2690,7 +2690,7 @@ VerticalBlankDeferredHandler:
         cmp     #$48
         bne     @L_B5A1
         lda     #$21
-        sta     gPlayer2HorizontalPosition_0696
+        sta     D_0696
 @L_B5A1:
         sta     HITCLR
         jmp     $FCB2
@@ -2699,15 +2699,15 @@ VerticalBlankDeferredHandler:
 ; D_37DF while the pointer is read
 func_B5A7:
         sty     D_37DF
-        sta     gPointer_9C
+        sta     D_009C
         lda     #$07
-        sta     gPointerHi_9D
+        sta     D_009D
         ldy     #$00
-        lda     (gPointer_9C),y
-        sta     gPointer_9A
+        lda     (D_009C),y
+        sta     D_009A
         iny
-        lda     (gPointer_9C),y
-        sta     gPointerHi_9B
+        lda     (D_009C),y
+        sta     D_009B
         ldy     D_37DF
         txa
         sec
@@ -2717,34 +2717,34 @@ func_B5A7:
         lsr     a
         lsr     a
         tay
-        lda     (gPointer_9A),y
+        lda     (D_009A),y
         rts
-; draws a filled slot: the codes $67-$69 at (gPointer_D4)+Y on the slot row's first line, then $6A-$6D 40 bytes on
+; draws a filled slot: the codes $67-$69 at (D_00D4)+Y on the slot row's first line, then $6A-$6D 40 bytes on
 ; (Y+2+$26), on its second; Y is left at the last byte written
 func_B5CC:
         lda     #$67
-        sta     (gPointer_D4),y
+        sta     (D_00D4),y
         iny
         lda     #$68
-        sta     (gPointer_D4),y
+        sta     (D_00D4),y
         iny
         lda     #$69
-        sta     (gPointer_D4),y
+        sta     (D_00D4),y
         tya
         clc
         adc     #$26
         tay
         lda     #$6A
-        sta     (gPointer_D4),y
+        sta     (D_00D4),y
         iny
         lda     #$6B
-        sta     (gPointer_D4),y
+        sta     (D_00D4),y
         iny
         lda     #$6C
-        sta     (gPointer_D4),y
+        sta     (D_00D4),y
         iny
         lda     #$6D
-        sta     (gPointer_D4),y
+        sta     (D_00D4),y
         rts
 ; draws an empty slot at offset X: the codes $60-$63 at D_102A on the slot row's first line, and $64, $00, $00, $65
 ; 40 bytes on at D_1052, on its second; func_B61A calls it for the five slots, X = 0, 8, 16, 24, 32
@@ -2783,15 +2783,15 @@ func_B629:
         lda     D_3BBF
         tax
         lda     D_B6ED+$436,x
-        sta     gPointer_D6
+        sta     D_00D6
         lda     #$07
-        sta     gPointerHi_D7
+        sta     D_00D7
         ldy     #$00
-        lda     (gPointer_D6),y
-        sta     gPointer_D4
+        lda     (D_00D6),y
+        sta     D_00D4
         iny
-        lda     (gPointer_D6),y
-        sta     gPointerHi_D5
+        lda     (D_00D6),y
+        sta     D_00D5
         ldx     D_3BBF
         dex
         lda     D_0680
@@ -2802,22 +2802,22 @@ func_B629:
         lsr     a
         lsr     a
         tay
-        lda     (gPointer_D4),y
+        lda     (D_00D4),y
         beq     @L_B658
         cmp     #$0D
 @L_B658:
         rts
-; writes a player's score, the three BCD bytes at (gPointer_76)+$0E down to +$0C, as six digit codes at D_1700+X, each
+; writes a player's score, the three BCD bytes at (D_0076)+$0E down to +$0C, as six digit codes at D_1700+X, each
 ; nibble plus D_007C; leading zero nibbles are stored as $00, and when all six are zero the last becomes D_007C alone
 func_B659:
         ldy     #$0E
 @L_B65B:
-        lda     (gPointer_76),y
+        lda     (D_0076),y
         and     #$F0
         bne     @L_B680
         sta     D_1700,x
         inx
-        lda     (gPointer_76),y
+        lda     (D_0076),y
         and     #$0F
         bne     @L_B68F
         sta     D_1700,x
@@ -2830,7 +2830,7 @@ func_B659:
         sta     D_1700,x
         bne     @L_B69B
 @L_B67C:
-        lda     (gPointer_76),y
+        lda     (D_0076),y
         and     #$F0
 @L_B680:
         lsr     a
@@ -2841,7 +2841,7 @@ func_B659:
         adc     D_007C
         sta     D_1700,x
         inx
-        lda     (gPointer_76),y
+        lda     (D_0076),y
         and     #$0F
 @L_B68F:
         clc
@@ -2854,14 +2854,14 @@ func_B659:
 @L_B69B:
         rts
 ; ends a game: clears the tries D_069B, each player block's saved tries (D_0600, D_0620), D_0078 (which func_A371
-; tests before drawing the figure) and gPointer_70, the pointer back to the first block, then calls func_A371
+; tests before drawing the figure) and D_0070, the pointer back to the first block, then calls func_A371
 func_B69C:
         lda     #$00
         sta     D_0600
         sta     D_0620
         sta     D_069B
         sta     D_0078
-        sta     gPointer_70
+        sta     D_0070
         jsr     func_A371
         rts
 ; copies 22 bytes from two tables into the pages at $2600 and $2700 from offset $5D on; the source is read backward, the destination written forward
