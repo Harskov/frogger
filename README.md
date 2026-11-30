@@ -25,7 +25,7 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 
 ## Progress
 
-**39 of 39 game functions are matched** (5,781 of 5,781 bytes of code, 100.0 %). 16 of the matched and 16 of all game functions carry a name whose evidence a script checked; so do 0 of 316 globals the matched code reaches; 39 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**39 of 39 game functions are matched** (5,781 of 5,781 bytes of code, 100.0 %). 16 of the matched and 16 of all game functions carry a name whose evidence a script checked; so do 82 of 316 globals the matched code reaches; 39 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
@@ -38,7 +38,7 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 | M7 Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-11-29T19:29:37Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
-| M10 Designed | current | GAME-DESIGN-DOCUMENT.md Final; gdd.py check ok=True; written at 39 of 39 game functions matched; last name pass 2026-11-29T10:11:40Z; now 39 of 39 game functions matched; last name pass 2026-11-29T12:36:17Z; former names: 5 |
+| M10 Designed | current | GAME-DESIGN-DOCUMENT.md Final; gdd.py check ok=False; check stale: the facts, the tables' config or gdd.py changed since it ran, and the document fails the check now; written at 39 of 39 game functions matched; last name pass 2026-11-29T10:11:40Z; now 39 of 39 game functions matched; last name pass 2026-11-30T11:16:17Z; former names: 5; no audit recorded on this text (S14's closing `gdd.py check --run <run>`) |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
 
