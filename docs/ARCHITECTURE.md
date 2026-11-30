@@ -31,7 +31,7 @@ interrupts take some of their colours from tables indexed by it too.
 draws one mark per try after the first. `func_A22D` returns at once unless `D_0689` is set, which every lost-try path
 of the per-frame handler does. It then draws five frames into players 0 and 1 with pauses (`func_A3C5`), from one of
 two sequences that `D_068A` picks, and takes one try. With `D_0074` set and tries left in the other block, it exchanges
-the two state blocks that `gPointer_70` and `gPointer_72` point at ($0600 and $0620: the tries, the round, the slots and more);
+the two state blocks that `D_0070` and `D_0072` point at ($0600 and $0620: the tries, the round, the slots and more);
 otherwise, with tries left, it puts the figure back through `func_A371`; with none, it starts tune 2 (`func_A3CF`) and
 ends the game through `func_B69C`. `D_0074` is thus the two-player setting, the blocks the two players' states.
 
@@ -61,8 +61,8 @@ width that the BIOS's shadow SDMCTL ($3E) gives; `DisplayListInterruptHandler2`,
 playfield, so a mode 6 line below it holds 24 characters, which the positions of the second score need. A mode 6 code's
 top two bits choose its colour: TIME, the bar, 1UP and player 1's digits ($D0 plus the digit) are in playfield colour 3,
 2UP and player 2's digits ($90 plus the digit) in colour 2. `DisplayListInterruptHandler12` sets colour 3 for the first status line from
-`gPlayfield3Colour_0525` and `DisplayListInterruptHandler13` sets colours 3 and 2 for the second from `D_0523` and `gPlayfield2Colour_0524`, so each player's line has its
-own colour. The strip's colour 3 is one of five bytes `gPlayfield3Colour_04FB`-`D_04FF` by the round (`DisplayListInterruptHandler7`).
+`D_0525` and `DisplayListInterruptHandler13` sets colours 3 and 2 for the second from `D_0523` and `D_0524`, so each player's line has its
+own colour. The strip's colour 3 is one of five bytes `D_04FB`-`D_04FF` by the round (`DisplayListInterruptHandler7`).
 
 The game writes CHBASE only in `DisplayListInterruptHandler1` ($2000, at the end of the top line) and `DisplayListInterruptHandler7` ($1C00, before the
 strip), so the slot row and rows 0 to 4 use the set at $2000, the rest the set at $1C00. The top line shows with the
@@ -104,7 +104,7 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
 - **The rows.** The nine rows are numbered 0 to 8 from the top, the order of their scroll bytes `D_0080`-`D_0088`; rows
   0 to 4 are the figure's bands 1 to 5 and rows 5 to 8 its bands 7 to 10. Each row has a delay counter at $36F1 onward.
   When one runs out ($AC72) it reloads from the current player's delays (`D_0531` or `D_0561`, through the pointer
-  `gPointer_7A`), plus `D_0699` except for row 6. The row's step from `D_053A` onward (1 or -1 at a game's start) is then
+  `D_007A`), plus `D_0699` except for row 6. The row's step from `D_053A` onward (1 or -1 at a game's start) is then
   added to its scroll byte ($ACED), and the row's line address moves by a character when the fine scroll leaves 0 to 3,
   wrapping over 48 characters. Row 6's step is rewritten each frame: 2 once the first change of delays has happened and
   the speed is FAST, else 1 ($AC1A). The same step moves the figure while it stands in that row, one of rows 0 to 4,
@@ -121,10 +121,10 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
   line $CE adds 10 points ($AE3F). No move is read while tune 4 plays (`D_069D` set, `D_069C` clear: $AD96).
 - **The try.** `D_0691`, set to 120 by `func_A371`, loses one every 16 frames while tries remain ($B1AE); passing 0 sets
   `D_0689`, the lost try `func_A22D` acts on ($B180). The clock is the bar after TIME: at 120 it is drawn whole, 14
-  codes $C2 and an end code $C1 at $17AD, and `gPlayfield3Colour_0525`, its colour, is set to $34 ($B194). Each unit lost shifts the 8
+  codes $C2 and an end code $C1 at $17AD, and `D_0525`, its colour, is set to $34 ($B194). Each unit lost shifts the 8
   bytes of glyph $01 at $1C08, the end piece, one bit to the left ($B1DB); once the piece is empty the end moves one
   character left and the piece is filled again ($B203). The bar thus loses one pixel per unit, 120 pixels over 15
-  characters. With 20 left `gPlayfield3Colour_0525` becomes $30, the same hue at its lowest brightness ($B1CB). The other ways a try
+  characters. With 20 left `D_0525` becomes $30, the same hue at its lowest brightness ($B1CB). The other ways a try
   is lost depend on the figure's band, `D_3BBF` = (`D_0681` - $1B) / 16 ($AFFE), and all end at $B171:
   - band 0, the slots: the slot test below;
   - bands 1 to 5, between hops (`D_0686` clear): `func_B629` reads the character under the figure ($B118). $00 or
@@ -132,9 +132,9 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
     $02 loses it plainly; any other code is safe. `D_22AF` is not a state byte but the last line of glyph $55 in the
     character set at $2000, which `DisplayListInterruptHandler7` redraws with the eight animation steps of the shape $54-$59: only step
     0, an empty shape held 20 frames of the 150-frame cycle, leaves it clear;
-  - band 3, with `D_0681` at $4D: the figure within 4 positions of players 2 and 3 at `gPlayer2HorizontalPosition_0682` (which `DisplayListInterruptHandler3`
+  - band 3, with `D_0681` at $4D: the figure within 4 positions of players 2 and 3 at `D_0682` (which `DisplayListInterruptHandler3`
     places), the margin set by the sign of `D_0683` ($AF78);
-  - band 6, with `D_0681` at $7D: the same test against `gPlayer2HorizontalPosition_0684` (which `DisplayListInterruptHandler6` places) and `gRandomNumber` ($B13E);
+  - band 6, with `D_0681` at $7D: the same test against `D_0684` (which `DisplayListInterruptHandler6` places) and `D_0685` ($B13E);
   - bands 7 to 10: any of playfield colours 0-2 in collision with players 0 or 1 (P0PF, P1PF: $B163);
   - in any band: a horizontal position below $21 or from $D3 on, which also moves the figure to $E1 or $13 ($AFD2).
 - **The slots.** Through `func_B629` it reads the character at the figure's place and the next ($B010) and loses a try
@@ -149,20 +149,20 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
   the slot is drawn empty again (`func_B5F3`), and the following object comes 5 to 8 steps later.
 - **The shapes on players 2 and 3.** Three display list interrupt handlers place players 2 and 3 for the rows after
   them, so the pair shows three shapes below the slot row:
-  - `gPlayer2HorizontalPosition_0682` (`DisplayListInterruptHandler3`), row 2: an 8-line shape at line $53 that `DisplayListInterruptHandler7` animates, from one of two image sets
+  - `D_0682` (`DisplayListInterruptHandler3`), row 2: an 8-line shape at line $53 that `DisplayListInterruptHandler7` animates, from one of two image sets
     by the sign of `D_0683`. The shape is a wavy band with a thicker end, a snake (judged; "What the images draw",
     below), and the two sets are mirror images, so the sign is the way it faces. It starts at position $21 when the row's line has a run's $48 there ($B52E), then every
     fourth frame steps one position, turning back where the next character is $00 ($B54D), and moves with the row.
-  - `gPlayer2HorizontalPosition_0684` (`DisplayListInterruptHandler6`), the unscrolled strip between rows 4 and 5 (band 6): the same shape at line $84, one
-    position every second frame in the direction of `gRandomNumber` ($AC36), which is drawn from RANDOM whenever `gPlayer2HorizontalPosition_0684`
+  - `D_0684` (`DisplayListInterruptHandler6`), the unscrolled strip between rows 4 and 5 (band 6): the same shape at line $84, one
+    position every second frame in the direction of `D_0685` ($AC36), which is drawn from RANDOM whenever `D_0684`
     is 0 ($AC2B).
-  - `gPlayer2HorizontalPosition_0696` (`DisplayListInterruptHandler5`), row 3: the figure's own 22-line image at line $5D (`func_B6AF`), the one that faces up
+  - `D_0696` (`DisplayListInterruptHandler5`), row 3: the figure's own 22-line image at line $5D (`func_B6AF`), the one that faces up
     at rest: a second frog (judged). It starts at $21 on a
     run's $48 when its countdown `D_0697` of 16-frame steps is 0 ($B585), and moves with the row. The figure at line
-    $5D within 2 positions takes it ($AF9B): the shape goes, the figure takes its colour `gPlayerMissile2Colour_0522`, `D_0697` restarts
+    $5D within 2 positions takes it ($AF9B): the shape goes, the figure takes its colour `D_0522`, `D_0697` restarts
     at 100 to 115, and the next slot filled adds 2 to `D_068E` ($B057).
 
-  While a game is on and `D_069E` is clear, `gPlayer2HorizontalPosition_0682` and `gPlayer2HorizontalPosition_0684` are set to 0 each frame ($B51B). The first two shapes
+  While a game is on and `D_069E` is clear, `D_0682` and `D_0684` are set to 0 each frame ($B51B). The first two shapes
   thus appear only once the round has reached 2, or with no game on.
 - **The score.** The points of a frame (`D_068F`, `D_0690`: 10 for a hop upward, a slot's points) are added in decimal
   mode into the current block's bytes +$0C to +$0E ($B244). Each 2 in `D_068E` adds 200 first ($B234), and a six-line
