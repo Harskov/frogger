@@ -159,7 +159,7 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
   - `gPlayer2HorizontalPosition_0696` (`DisplayListInterruptHandler5`), row 3: the figure's own 22-line image at line $5D (`func_B6AF`), the one that faces up
     at rest: a second frog (judged). It starts at $21 on a
     run's $48 when its countdown `D_0697` of 16-frame steps is 0 ($B585), and moves with the row. The figure at line
-    $5D within 2 positions takes it ($AF9B): the shape goes, the figure takes its colour `gPlayerMissile2Colour_0522`, `D_0697` restarts
+    $5D whose position is from 2 less than the shape's to 1 more takes it ($AF9B): the shape goes, the figure takes its colour `gPlayerMissile2Colour_0522`, `D_0697` restarts
     at 100 to 115, and the next slot filled adds 2 to `D_068E` ($B057).
 
   While a game is on and `D_069E` is clear, `gPlayer2HorizontalPosition_0682` and `gPlayer2HorizontalPosition_0684` are set to 0 each frame ($B51B). The first two shapes
