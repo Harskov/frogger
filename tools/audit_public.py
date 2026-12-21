@@ -44,6 +44,14 @@ IGNORED_EXT = {".swf", ".fla", ".xfl", ".pcode", ".o", ".obj", ".a", ".elf", ".e
                ".gba", ".agb", ".mb", ".sav", ".srm", ".ldb", ".lmt", ".lmu", ".lsd", ".xyz",
                # a Nintendo 64 cartridge image in its three byte orders (remediation-171)
                ".z64", ".n64", ".v64",
+               # a GameCube disc image, plain or in a container, and its programs (remediation-200)
+               ".gcm", ".rvz", ".wia", ".gcz", ".ciso", ".wbfs", ".dol", ".rel", ".szs",
+               # a PlayStation disc's films and sound, and a memory card (remediation-203)
+               ".str", ".xa", ".mcr", ".mcd",
+               # an Alcohol 120% disc image, as Saturn dumps come too (remediation-209)
+               ".mds", ".mdf",
+               # an Xbox or Xbox 360 program, a disc image, a symbol file, films and sound (remediation-205)
+               ".xex", ".xexp", ".xbe", ".xiso", ".xdb", ".bik", ".xma", ".xmv", ".wma", ".xpr", ".xwb",
                # an Apple II disk image (remediation-175)
                ".woz", ".nib", ".dsk", ".do", ".po", ".2mg",
                # every pack's publish.binary_globs is held to this set by the suite (remediation-132, publication#5): the
@@ -62,6 +70,7 @@ MAGIC = ((b"FWS", 0, "uncompressed SWF"), (b"CWS", 0, "zlib-compressed SWF"), (b
          (b"\x91\xd5\x12\x00\x58\x02\x00\x00", 0, "Game Maker 6 game data"),
          (b"RIFF", 0, "RIFF media (WAV, AVI)"), (b"MThd", 0, "MIDI file"), (b"CART", 0, "Atari cartridge image with an emulator header"),
          (b"SEGA SEGAKATANA ", 0, "Dreamcast IP.BIN or the start of a GD-ROM data track"),
+         (b"SEGA SEGASATURN ", 0, "Saturn IP.BIN or disc image"), (b"SEGA SEGASATURN ", 16, "raw Saturn data track"),
          (b"\x0bLcfDataBase", 0, "RPG Maker 2000/2003 database"), (b"\x0aLcfMapUnit", 0, "RPG Maker 2000/2003 map unit"),
          (b"\x0aLcfMapTree", 0, "RPG Maker 2000/2003 map tree"), (b"\x0bLcfSaveData", 0, "RPG Maker 2000/2003 save"),
          (b"\xc1\x83\x2a\x9e", 0, "Unreal Engine package"), (b"\xaf\x1b\xb1\xfa", 0, "IL2CPP global-metadata.dat"),
@@ -69,10 +78,17 @@ MAGIC = ((b"FWS", 0, "uncompressed SWF"), (b"CWS", 0, "zlib-compressed SWF"), (b
          (b"BSJB", 0, "portable PDB or .NET metadata"), (b"FSB5", 0, "FMOD sound bank"), (b"OggS", 0, "Ogg media"),
          (b"WOZ1", 0, "Apple II disk image"), (b"WOZ2", 0, "Apple II disk image"), (b"2IMG", 0, "Apple II disk image"),
          (b"\x00\x00\x01\xba", 0, "MPEG program stream"),
+         (b"PS-X EXE", 0, "PlayStation executable"),
+         (b"XEX2", 0, "Xbox 360 executable"), (b"XEX1", 0, "Xbox 360 executable"), (b"XBEH", 0, "Xbox executable"),
+         (b"MICROSOFT*XBOX*MEDIA", 0, "Xbox or Xbox 360 disc image"),
+         (b"\x00" + b"\xff" * 10 + b"\x00", 0, "raw CD sectors (a disc image's data track)"),
          # a Nintendo 64 cartridge image opens with the same four bytes in one of three orders (remediation-171)
          (b"\x80\x37\x12\x40", 0, "Nintendo 64 cartridge ROM (big-endian, .z64)"),
          (b"\x37\x80\x40\x12", 0, "Nintendo 64 cartridge ROM (byte-swapped, .v64)"),
          (b"\x40\x12\x37\x80", 0, "Nintendo 64 cartridge ROM (little-endian, .n64)"),
+         # a GameCube disc header's magic word, a compressed module, Dolphin's containers (remediation-200)
+         (b"\xc2\x33\x9f\x3d", 0x1c, "GameCube disc image"), (b"Yaz0", 0, "Yaz0-compressed file of a Nintendo game"),
+         (b"RVZ\x01", 0, "RVZ disc image"), (b"WIA\x01", 0, "WIA disc image"), (b"CISO", 0, "CISO disc image"), (b"WBFS", 0, "WBFS disc image"),
          (b"\x00" + b"\xff" * 10 + b"\x00", 0, "raw 2,352-byte disc sector (a CD or GD-ROM track dump)"))
 CEILING = 1 << 20
 REPORT_CEILING = 16 << 20
