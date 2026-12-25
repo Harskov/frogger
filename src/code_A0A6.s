@@ -2776,9 +2776,9 @@ func_B61A:
         cmp     #$21
         bcc     @L_B61C
         rts
-; reads the character under the figure in its band's screen line: the line's address operand in the display list
-; (page $07) through D_B6ED+$436 indexed by the band D_3BBF, at (D_0680 - D_3BC2 - D_0080[D_3BBF-1]) / 4; returns with
-; Z set when the byte is $00 or $0D, a gap
+; reads the character at (D_0680 - D_3BC2 - D_0080[D_3BBF-1]) / 4 in the screen line of the figure's band D_3BBF, whose
+; address operand D_B6ED+$436 finds in the display list (page $07): under the figure when D_3BC2 is $19 (bands 1 to 5),
+; at D_0680 less 1, to the figure's left, when it is $31 (the slot row); Z is set when the byte is $00 or $0D, a gap
 func_B629:
         lda     D_3BBF
         tax

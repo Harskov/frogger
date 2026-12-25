@@ -14,11 +14,12 @@ The groups the code shows:
   the slot holds $67.
 - The players' images: `func_A371` clears players 0 and 1 and places them at row $CD; `func_B6AF` copies the same
   22-byte image (`D_B6ED`+$18A and $3072) into players 2 and 3; `func_A22D` draws five frames into players 0 and 1.
-- Reading the screen: `func_B5A7` and `func_B629` take a row's line address from page $07, where `func_A0A6` puts the
-  display list, and read the byte at (position - offset - the row's fine scroll) / 4 in it (the offset $19, or
-  `D_3BC2` for `func_B629`). `func_B629` returns with Z set when the byte is $00 or $0D; the per-frame handler uses it
-  for the slot test (offset $31, comparing with $60) and for the lost-try test of bands 1 to 5 (offset $19), both in
-  `ARCHITECTURE.md`.
+- Reading the screen: `func_B5A7` and `func_B629` take a row's line address from page $07, where the copy table puts
+  the display list, and read the byte at (position - offset - the row's fine scroll) / 4 in it (the offset $19, or
+  `D_3BC2` for `func_B629`). `func_B629` returns with Z set when the byte is $00 or $0D. The per-frame handler
+  calls it with the offset $19 for the lost-try test of bands 1 to 5, which reads the character under the figure, and
+  with $31 for the slot test, which reads the character to the left of the figure and compares it with $60 (both tests:
+  `ARCHITECTURE.md`).
 - The score and the resets: `func_B659` writes a player's score, the three decimal bytes at +$0C to +$0E of a state
   block, as six digits. `func_B69C` ends a game: it clears the tries `D_069B`, each block's saved tries (`D_0600`,
   `D_0620`) and `D_0078`, sets `gPointer_70` back to the first block and calls `func_A371`. `func_B6DC` resets the move

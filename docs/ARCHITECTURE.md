@@ -33,7 +33,8 @@ of the per-frame handler does. It then draws five frames into players 0 and 1 wi
 two sequences that `D_068A` picks, and takes one try. With `D_0074` set and tries left in the other block, it exchanges
 the two state blocks that `gPointer_70` and `gPointer_72` point at ($0600 and $0620: the tries, the round, the slots and more);
 otherwise, with tries left, it puts the figure back through `func_A371`; with none, it starts tune 2 (`func_A3CF`) and
-ends the game through `func_B69C`. `D_0074` is thus the two-player setting, the blocks the two players' states.
+ends the game through `func_B69C`. So `D_0074` is set in a two-player game, and each of the two blocks holds one player's
+state.
 
 `func_A170` resets the play state (the keypad handler calls it too) and is the routine that enables the display list
 and vertical blank interrupts (NMIEN $C0).
@@ -137,8 +138,9 @@ Most of the per-frame work happens in the deferred vertical blank, not in the ma
   - band 6, with `D_0681` at $7D: the same test against `gPlayer2HorizontalPosition_0684` (which `DisplayListInterruptHandler6` places) and `gRandomNumber` ($B13E);
   - bands 7 to 10: any of playfield colours 0-2 in collision with players 0 or 1 (P0PF, P1PF: $B163);
   - in any band: a horizontal position below $21 or from $D3 on, which also moves the figure to $E1 or $13 ($AFD2).
-- **The slots.** Through `func_B629` it reads the character at the figure's place and the next ($B010) and loses a try
-  unless one is an empty slot's $60. The character two on says what the slot holds: $72 loses the try, and $6E sets
+- **The slots.** It calls `func_B629` with the offset $31, which reads the character at the figure's position less 1, to
+  the left of the figure ($B010). When that character is not an empty slot's $60, it reads the next one, and when that is
+  not $60 either, the try is lost. The character two after the $60 says what the slot holds: $72 loses the try, and $6E sets
   `D_068E` to 2 ($B037). The slot is then drawn filled (`func_B5CC`) and scores 50 points plus 5 for each unit left
   on the clock `D_0691` ($B075-$B0CA). When the first characters of all five slots read the filled $67 ($B0D0), it
   starts tune 4 through `func_A3CF`, sets `D_069D`, adds one to the round counter `D_0693` and $10 to the points' high

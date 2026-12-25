@@ -35,10 +35,10 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 | M4 Core | done | 19/19 core functions matched; FORMATS.md present |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 Complete | done | 39/39 game functions matched; check ok=True |
-| M7 Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-12-09T22:40:36Z) |
+| M7 Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-12-25T14:44:36Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
-| M10 Designed | done | GAME-DESIGN-DOCUMENT.md Final; gdd.py check ok=True; coverage current |
+| M10 Designed | current | GAME-DESIGN-DOCUMENT.md Final; gdd.py check ok=False; coverage current; no audit recorded on this text (S14's closing `gdd.py check --run <run>`) |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
 

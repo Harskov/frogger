@@ -69,7 +69,7 @@ another with no gap; an offset is from $B6ED.
 | +$3ED | 10 | two tables of five for a channel-4 effect (`docs/audio.md`) | `VerticalBlankDeferredHandler` |
 | +$3F7 | 18 | the rows' nine delays and nine steps at a game's start | `func_A170` |
 | +$409 | 9 | for each row 0 to 8, the low byte of the place in the display list ($07xx) of its first line's address | `VerticalBlankDeferredHandler` |
-| +$412 | 18 | for each row, the low bytes (+$412) and high bytes (+$41B) of its first line's start ($1078 for row 0), the base within 48 characters of which the scroll's wrap keeps the line's address | `VerticalBlankDeferredHandler` |
+| +$412 | 18 | for each row, the low byte (+$412) and the high byte (+$41B) of the address where its first line starts ($1078 for row 0). The scroll moves the line's address one character at a time. An address that moves up to 48 past this start is set back to the start, and one that moves down to the start is set to 48 past it | `VerticalBlankDeferredHandler` |
 | +$424 | 18 | the rows' first-line addresses, the bottom row first | `func_A41A` |
 | +$436 | 11 | for each band 0 to 10, the low byte of the place in the display list of a line address of that band | `func_B629` |
 | +$441 | 2 | the slot object's first codes, $6E and $72 | `VerticalBlankDeferredHandler` |
@@ -87,7 +87,7 @@ another with no gap; an offset is from $B6ED.
 | +$628 | 201 | the last line of glyph $5C and glyphs $5D-$75 of the set at $2000, to $22E7 | `CartridgeStart` |
 | +$6F1 | 507 | the rows' tables for the five rounds, to $3313 ("Level data") | `CartridgeStart` |
 | +$8EC | 4 | the start values of four channel-4 bytes, to $0BA0 | `CartridgeStart` |
-| +$8F0 | 32 | an ASCII line no code reads, `@1983 PARKER BROS [credited name] [credited name]` | |
+| +$8F0 | 32 | an ASCII line no code reads: `@1983 PARKER BROS`, then two words that read as people's names (judged) | |
 
 The ASCII line's last 21 bytes stand where the header keeps the cartridge's name ($BFE8-$BFFB) and the decade
 ($BFFC). The $FF at $BFFD marks the cartridge diagnostic, so the BIOS starts it without the title screen that would
