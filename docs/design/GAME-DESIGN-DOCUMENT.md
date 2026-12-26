@@ -4,7 +4,7 @@
 |---|---|
 | **Document** | Game Design Document (GDD), retrospective |
 | **Game** | Frogger (Atari 5200) |
-| **Version** | 1.2, 2026-12-09 |
+| **Version** | 1.4, 2026-12-26 |
 | **Status** | Final |
 | **Coverage** | 39 of 39 game functions matched; last name pass 2026-11-30T11:16:17Z |
 | **Source of truth** | The matched source in `src/` and the original's records. Where this document and the source disagree, the source wins |
@@ -17,6 +17,8 @@
 | 1.0 | 2026-11-29 | Final: the per-frame handler matched, so play itself is written: the hop, the clock, the scoring, the river and road rules, the hurt matrix, the five rounds' contents, the items, the second frog, the effects |
 | 1.1 | 2026-12-09 | Final, issued again: five functions and seven RAM locations are cited by their new names; corrected vehicle kind A's shape, the second frog's pick-up window, channel 2 at a note's end and the colour of the word TIME |
 | 1.2 | 2026-12-09 | Final, after an independent read: a keypad code during a lost-try sequence is described; ranges are given for a try's clock, the first speed change, the second frog's first timer and the wait for an item; corrected the edge sequence's drift, the character the slot test reads, the refused hop down and the water effect's pitch |
+| 1.3 | 2026-12-26 | Final, issued again: the copyright line's two names are left out; the keypad keys, input during a hop, the screen with no game on and the start of a dive are described; corrected the refused hop down with the stick, the edge during a hop, and what a change of turn or a start code does to an item and to the second frog |
+| 1.4 | 2026-12-26 | Final, after an independent read by three readers: a start code leaves the carried second frog's 200 points standing; the pause of tune 4 is counted in the clock, the items and the second frog's timer; corrected when a press or a keypad code during a hop is lost, the colours of each line, the effects' pitch values and the marks after a lost try |
 
 **Contents.** [1 About this document](#1-about-this-document) · [2 One-page design](#2-one-page-design) ·
 [3 Game concept](#3-game-concept) · [4 Core gameplay](#4-core-gameplay) · [5 Player character and controls](#5-player-character-and-controls) ·
@@ -49,9 +51,9 @@ than a measured result.
 
 **Constants of the console.** The calculated figures also use a few facts about the Atari 5200 that the cartridge does not
 hold: 59.92 frames a second, a processor clock of 1.79 MHz, a wide playfield that spans positions 32 to 223 and a normal
-one that starts at position 48, line 8 of the picture as the first line of the display list, and `CONSOL` as the register
-that selects the controller whose keypad is read. They are general knowledge of the hardware, not evidence from this
-repository.
+one that starts at position 48, line 8 of the picture as the first line of the display list, `CONSOL` as the register
+that selects the controller whose keypad is read, and the code that each keypad key gives. They are general knowledge of
+the hardware, not evidence from this repository.
 
 **Names of things.** The cartridge names nothing it draws. This document calls the pieces frog, log, turtle, crocodile,
 snake, vehicle and slot; each name is Inferred from the game's title and from the shape, and section 7 says what each shape
@@ -122,7 +124,7 @@ flowchart LR
 3. **A clock the player stands on.** The frog starts on the bar that shows the time left, and a slot pays more the more of
    the bar remains.
 4. **Five rounds that tighten.** Each round has more vehicles and no more logs than the one before, and the cycle of five
-   returns faster and with its snakes already out.
+   returns with more frequent speed changes and with its snakes already out.
 
 ---
 
@@ -183,37 +185,43 @@ and takes one try from `D_069B`. While tries remain, `func_A371` puts the frog b
 with no other player holding tries, `func_A3CF` starts tune 2 and `func_B69C` clears the play state, after which the frog is
 no longer drawn.
 
-**Win state.** None. The round counter wraps, so a game ends only when the tries run out (Inferred: an endless game played
-for a score).
+**Win state.** None. The round counter wraps, so play never brings a game to an end while tries remain (Inferred: an endless
+game played for a score). Only the keypad does: code $03 ends a game, and a start code replaces it with a new one.
 
-**Game flow.** The cartridge starts into the game screen, with no frog: the rows move, the options and the first player's score, a single 0,
-show, and nothing is played until a start code comes from the keypad. A start code begins a game at any time, also during
-one. Keypad code $03 switches between one and two players and ends any game in progress. After a game ends the screen keeps
-running and the next start code begins again. A code given while a lost-try sequence plays is handled differently (section
-15.3).
+**Game flow.** The cartridge starts into the game screen, with no frog. Nothing is played until a start code comes from the
+keypad. A start code begins a game at any time, also during one. Keypad code $03 switches between one and two players and
+ends any game in progress. After a game ends the screen keeps running, with the rows of the round in which the game ended
+and the last scores, and the next start code begins again. A code given while a lost-try sequence plays is handled
+differently (section 15.3).
+
+**With no game on.** There is no demonstration of play. Before the first game the screen shows the first round's rows moving,
+the two options, a full clock bar that stands still, and the first player's score as a single 0. The pieces that need no
+player also run: the turtles dive, both snakes move, items come and go in the slots, and after about 20 to 21 s (Derived,
+section 6.6) the second frog rides its log. The snakes are therefore on this screen although a game holds them back until its third round.
 
 ---
 
 ## 5. Player character and controls
 
-The player controls one frog. It has four views, moves only in hops, and dies in one of two ways the player can tell apart.
+The player controls one frog. It has four views, moves by itself only in hops, and is lost in one of two ways that the player can tell apart.
 
 ### 5.1 The frog
 
 The frog is drawn with two of the hardware's players side by side (player 1 eight positions to the right of player 0). Its
-shape is 8 pixels wide and 10 lines tall, in a window of 22 lines. Its colour value is $D8, set by `func_A371`.
+shape at rest is 8 pixels wide and 10 lines tall, in a window of 22 lines; the mid-hop frame is 12 lines tall in a hop up or
+down and 10 pixels wide in a hop to the side. Its colour value is $D8, set by `func_A371`.
 
 | View | When | Shape |
 |---|---|---|
 | Facing up | At the start of a try, and after the last direction given was up | Symmetric left to right; a mid-hop frame has longer hind legs |
 | Facing down | After the last direction given was down, unless that hop down was refused (section 15.3) | The facing-up view turned over top to bottom |
 | Facing left, facing right | After the last direction given was to that side | Not symmetric; the two are mirror images of each other, built at start-up through a bit-reversal table in `func_A0A6` |
-| Carrying the second frog | From touching it until the next slot or lost try | The same shapes in the second frog's colour value, $4C |
+| Carrying the second frog | From touching it until the next slot or lost try, or until a start code or keypad code $03 (section 15.3) | The same shapes in the second frog's colour value, $4C |
 
 With JOYSTICK chosen the frog turns to face the way the stick is pushed even when no hop follows: the direction is taken
 before the fire button is tested, and the button is not armed after a hop or at the start of a try.
 
-It starts at position 120 and line 205 (`func_A371`), and is drawn only while a game is on (`D_0078`). Derived: its ten
+It starts at position 120 and line 205 (`func_A371`), and is drawn only while a game is on. Derived: its ten
 lines there are lines 211 to 220 of the picture, and the display list puts the time bar's eight lines at 211 to 218, the
 bar spanning positions 88 to 207; so the frog starts on the time bar. Inputs: the frog's window starts at line 205 and its
 shape begins 6 lines into the window; the display list's lines begin at line 8 of the picture and 203 of its lines come
@@ -228,25 +236,35 @@ it up, so a code is taken only after two frames without one.
 
 | Input | Effect |
 |---|---|
-| Keypad code $09 or $19 (low four bits 9) | Starts a game: five tries, tune 0, the play state reset, five empty slots, both scores cleared |
-| Keypad code $03 | Switches two-player mode on or off, and ends any game in progress |
-| Keypad code $07 | Toggles the current player's speed option: FAST (`D_0699` 0) or SLOW (2) |
-| Keypad code $05 | Toggles the current player's control option: JOYSTICK (`D_054E` 0) or KEYPAD |
-| Keypad codes $1D, $0D, $17, $13 | With KEYPAD chosen: one hop up, down, left, right |
+| Keypad code $19 or $09 (low four bits 9): START, RESET | Starts a game: five tries, tune 0, the play state reset, five empty slots, both scores cleared |
+| Keypad code $03: # | Switches two-player mode on or off, and ends any game in progress |
+| Keypad code $07: * | Toggles the current player's speed option: FAST (`D_0699` 0) or SLOW (2) |
+| Keypad code $05: 0 | Toggles the current player's control option: JOYSTICK (`D_054E` 0) or KEYPAD |
+| Keypad codes $1D, $0D, $17, $13: 2, 8, 4, 6 | With KEYPAD chosen: one hop up, down, left, right. With JOYSTICK chosen the code is stored and not used, unless KEYPAD is chosen before the next hop or try ends: then the frog makes that hop |
 | Any other code | Nothing |
 | The stick | With JOYSTICK chosen: the direction of the next hop. The vertical axis is read first: below 70 is up, 164 or more is down; otherwise the horizontal axis: below 42 is left, 160 or more is right |
 | The fire button | With JOYSTICK chosen: arms one hop. The button must have been up for 3 frames before the press counts, and each hop uses the press up |
 
-Which keys give these codes is an open question (section 16). Each player uses their own controller: the second player's
-state names controller 1, and the button, the stick's axes and the keypad are all read by that number.
+The cartridge holds the codes, not the keys. The key names are Derived from the console's keypad codes (section 1): the code
+is the key's number on the keypad's scan, 0 to 15, times 2, plus 1. The four direction codes then fall on the keys above,
+below, left and right of the middle key, 5, which agrees with the hops they give.
+
+Each player uses their own controller: the second player's state names controller 1, and the button, the stick's axes and
+the keypad are all read by that number.
+
+**Input during a hop.** The two controls differ. A press of the fire button counts also while a hop is under way, so the
+next hop can begin at the first input read after the landing, 3 frames later; an armed press waits until the stick is
+pushed. A press is lost when the hop ends in a slot or at the second frog, and when tune 4 ends, because `func_B6DC` then
+disarms the button. A keypad code given while a hop is under way is lost, because the hop's last step clears `D_054F`.
 
 ### 5.3 Movement
 
-The frog moves only in hops. A hop is four steps, one every 3 frames: 4 lines a step up or down, or 3 positions a step to
+The frog moves by itself only in hops; a river row carries it while it rests. A hop is four steps, one every 3 frames: 4 lines a step up or down, or 3 positions a step to
 the side. The first step is taken in the frame the hop begins. Derived: a hop covers 16 lines, the distance between two
 rows, or 12 positions, three characters of a row, and the frog lands 9 frames after the hop begins, about 0.15 s at 59.92
 frames a second. The first three steps show the mid-hop frame and the last the resting one. Input is read only between
-hops, every third frame, so the next hop can begin 12 frames after the last one began.
+hops, every third frame, so the next hop can begin 12 frames after the last one began. Three things end a hop early: a slot,
+the second frog (section 6.6) and the edge of the screen.
 
 | Rule | Value |
 |---|---|
@@ -271,9 +289,10 @@ has tries.
 
 Each try has a clock, `D_0691`. `func_A371` sets it to 120 whenever the frog is put at the start, and the per-frame handler
 `VerticalBlankDeferredHandler` takes one from it every 16 frames while tries remain. When it passes 0 the try is lost. Derived: 121 steps of 16
-frames are 1,936 frames, about 32 s at 59.92 frames a second. That is the longest a try can last: the 16-frame countdown is
-not started again with the clock, so the first step comes 1 to 16 frames after the clock is set, and a try lasts 1,921 to
-1,936 frames. The clock stands still while tune 4 plays, and it is full again after every slot and every lost try.
+frames are 1,936 frames, about 32 s at 59.92 frames a second. That is the longest the clock can run: the 16-frame countdown is
+not started again with the clock, so the first step comes 1 to 16 frames after the clock is set, and the clock runs for 1,921
+to 1,936 frames. The clock is full again after every slot and every lost try. It stands still while tune 4 plays, so the try
+that begins when the fifth slot fills is longer by the tune (Derived: about 384 frames, 6.4 s, in which no hop is taken).
 
 The clock is shown as a bar of 15 cells beside the word TIME (section 11). Each cell lasts 8 steps: the cell at the bar's
 right end loses one column of pixels at each step, and when it is empty the bar is one cell shorter. With 20 steps left the
@@ -299,7 +318,8 @@ extra try comes from finishing five rounds.
 ### 6.3 Two players in turns
 
 Keypad code $03 toggles two-player mode (`D_0074`). Each player has a block of state, at $0600 and $0620. The pointer
-`gPointer_70` holds the address of the block of the player in turn, and `gPointer_72` that of the other player's block. A start code gives both players five tries. When a try is lost in two-player mode and the other player's
+`gPointer_70` holds the address of the block of the player in turn, and `gPointer_72` that of the other player's block. A start code gives both players five tries, and
+the first player begins. When a try is lost in two-player mode and the other player's
 block holds tries, `func_A22D` exchanges what is in play with that block: the tries, the round, the speed-change countdown
 and its flag, the second frog's timer, the snakes' gate, lane 2's step, the five slots, the pointer to the player's own
 table of row delays, and the two options. It also swaps the two score colours, so the score of the player in turn has the
@@ -307,7 +327,9 @@ colour value $9C and the other $D4. Five bytes of each block are not exchanged b
 speed-change base. When the other player has no tries left, the current player plays on alone.
 
 Each player therefore keeps their own round, slots and row speeds, and plays on their own controller with their own
-options. The rows are redrawn at an exchange only when the two players' rounds differ.
+options. The rows are redrawn at an exchange only when the two players' rounds differ. A second frog that rides its log is not
+exchanged: when the rounds are the same it stays, and the other player can pick it up. The item cycle (section 6.5) is one
+for both players too.
 
 ### 6.4 Rounds and row speed
 
@@ -345,8 +367,8 @@ keeps 3. A countdown that steps every 61 frames decides when.
 
 The first change comes when a count of 100 has run out. Derived: 101 steps of 61 frames, at most 6,161 frames, about 103 s
 of a player's own playing time. The 61-frame countdown is not started again with the count, so the first step comes 1 to 61
-frames after the count is set and the change comes after 6,101 to 6,161 frames. Later changes pick a set at random, never the set of the last random pick, and wait a base plus a random 0
-to 31 steps. The record of the last pick is one byte for both players and a start code does not clear it, so the rule looks
+frames after the count is set and the change comes after 6,101 to 6,161 frames. Later changes pick a set at random, never the set of the last random pick, and wait a base plus a random 1
+to 32 steps. The record of the last pick is one byte for both players and a start code does not clear it, so the rule looks
 across players and across games. The base is 55 at a game's start and drops by 10 with each finished round until it is 5. Derived: the wait is
 about 57 to 89 s at first and about 6 to 38 s from the fifth finished round on.
 
@@ -370,7 +392,9 @@ frog's 8 pixels lie inside the slot; one further position at which they also fit
 240 frames, about 4 s (Derived from a countdown that steps every 240 frames and is set to a random 4 to 7). After the frog
 takes a winged shape the countdown is set between two of its steps, so the next item comes 961 to 1,920 frames later, about
 16 to 32 s. The item's step is not run while a lost-try sequence plays, so an item whose time ends during a sequence stays
-until the sequence is over. The cycle also runs while no game is on, and a start code does not reset it. Which item depends
+until the sequence is over. An item that comes due while tune 4 plays finds no empty slot, because the five slots are still
+drawn filled, and is tried again every 240 frames. Derived: it appears 240 or 480 frames late, so the wait can reach 2,400
+frames, about 40 s. The cycle also runs while no game is on, and a start code does not reset it. Which item depends
 on the round:
 
 | Rounds | Item | Entering the slot while it shows |
@@ -383,12 +407,17 @@ on the round:
 A second frog, the frog's facing-up shape in colour value $4C, rides river row 4. It appears at the left edge when its
 timer has run out and the body of a log is there, and it moves with the row and wraps around with it. The timer is 75
 steps of 16 frames at a game's start (Derived: 1,185 to 1,200 frames, about 20 s) and a random 100 to 115 steps after each
-pick-up (Derived: about 27 to 31 s). It appears from the first round on.
+pick-up (Derived: 1,585 to 1,840 frames, about 26 to 31 s). It stands still while tune 4 plays, as the clock does. The log's body then has to reach the left edge. Derived: in the first round at most 7
+characters pass between two bodies, so the wait is at most 56 frames at 2 frames a step, about 1 s more. The second frog
+appears from the first round on.
 
 The frog picks the second frog up when it is on river row 4, at rest or in a sideways hop, and its position is from 2 less
 than the second frog's to 1 more. The second frog then disappears, the frog takes its colour and a sound plays; a sideways
-hop in progress ends where the frog is. The next slot the frog reaches pays 200 points more. A lost try ends the carrying with no points. A redraw of
-the rows removes a second frog that is still riding.
+hop in progress ends where the frog is. The next slot the frog reaches pays 200 points more. A lost try ends the carrying with no points; a start code does not
+(section 15.3). The timer starts again at the pick-up, so another second frog can appear while the frog still carries one:
+touching it sounds the effect and starts the timer again, but the slot pays the 200 only once. A redraw of the rows removes a
+second frog that is still riding. Its timer has already run out and is not set again, so it comes back as soon as the body
+of a log is at the left edge.
 
 ### 6.7 Who can be hurt by what
 
@@ -405,16 +434,16 @@ that state. The frog is the only thing that can be hurt; carrying the second fro
 | The head of the snake on the long log (river row 3) | Lost | Lost in a sideways hop | Growing shape |
 | The head of the snake on the middle strip | Lost | Lost in a sideways hop | Growing shape |
 | A snake's body | No harm | No harm | None |
-| The left or right edge of the screen | Lost | Lost | Growing shape |
+| The left or right edge of the screen | Lost | Lost in a sideways hop | Growing shape |
 | The top row anywhere but an empty slot | Not reached at rest | Lost at the hop's first step | Growing shape |
 | The head with open jaws in a slot | Not reached at rest | Lost at the hop's first step | Growing shape |
 | The clock at its end | Lost | Lost | Growing shape |
 | The second frog, the winged shape | No harm | No harm | None |
 
-The gaps are the finding: a hop is never tested against the water, only its landing is. Derived: a sideways hop is three
-characters, so the frog may cross a gap of up to two characters, and it may hop from row to row over anything. The road is nearly the opposite: the hardware
-reports any overlap of the frog and a vehicle, at rest or in flight, while the frog's line counts as a lane (lines 139 to
-202). The three steps of a hop between lane 1 and the strip fall outside those lines, so there the frog can overlap a vehicle
+A hop is never tested against the water; only its landing is. Derived: a sideways hop is three characters, so the frog may
+cross a gap of up to two characters, and it may hop from row to row over anything. On the road the hop is tested as well: the
+hardware reports any overlap of the frog and a vehicle, at rest or in a hop, while the frog's line counts as a lane (lines
+139 to 202). The three steps of a hop between lane 1 and the strip fall outside those lines, so there the frog can overlap a vehicle
 unharmed until it lands in the lane. A snake is tested only on the exact line of its row,
 and only a window of 4 positions at its head end counts.
 
@@ -432,7 +461,7 @@ shows.
 | Vehicle, kind C | 1 | 1 to 4 in lane 2 | Moves right; the lane that doubles its step (section 6.4) | A body with four corner pieces, a rounded right end and a flat bar across its left end |
 | Log | 1 | 9 falling to 3 over the three log rows | Carries the frog right | A bar with a rounded cut end and a grain pattern, 8, 10 or 18 characters long |
 | Turtles | 1 | 4 or 5 groups, then 3 | Carry the frog left | Round bodies with four small limbs, three characters each, in three animation frames |
-| Diving turtles | 1 | 1 group in each turtle row | Carry the frog, but sink and rise in a cycle of 8 steps and 150 frames; the frog is lost only in the one step where nothing shows | The turtle shape shrinking to a few dots, then nothing |
+| Diving turtles | 1 | 1 group in each turtle row | Carry the frog, but sink and rise in a cycle of 8 steps and 150 frames; the frog is lost only in the one step where nothing shows. Derived: the shape shrinks for the two steps before it, so the player sees the dive begin 40 frames, about 0.7 s, before it takes the frog | The turtle shape shrinking to a few dots, then nothing |
 | Crocodile | 2 | 1 in river row 1 | Carries the frog right on its first 6 characters; the last 2, its jaws, lose the try. The jaws alternate between two frames every 80 frames | A long body 8 characters wide with short legs and jaws at its right end |
 | Snake on the log | 3 | 1 | Appears at the left edge when the body of an 18-character log is there, then walks along the log, one position every 4 frames, turning at open water | A wavy line 16 pixels long with a head, in four frames for each heading |
 | Snake on the strip | 3 | 1 | Crosses the middle strip, one position every 2 frames; takes a new random heading each time its position passes 0 | The same shape |
@@ -460,8 +489,8 @@ Not applicable: the cartridge holds no story. Its only text is option words, thr
 
 ## 10. Level design
 
-The level unit is the round. There are five, played in a cycle, and they differ only in what the nine moving rows carry
-and in a few colours. The start, the slots and the order of the rows are the same in every round.
+The level unit is the round. There are five, played in a cycle. They differ in what the nine moving rows carry, in which item
+shows in the slots, in whether the snakes are out, and in a few colours. The start, the slots and the order of the rows are the same in every round.
 
 ### 10.1 Structure
 
@@ -573,21 +602,24 @@ it running.
 ### 11.3 Feedback
 
 A hop chirps. A filled slot clicks twice and shows a seated frog. A lost try shows one of two sequences with its own
-sound, then one mark fewer. The clock's bar darkens and a warning sounds at 20 steps left. A tune starts the game, ends it,
-and marks a finished round (sections 12 and 13).
+sound; the marks then show the tries left, or the other player's when the turn changes. The clock's bar darkens and a warning
+sounds at 20 steps left. One tune plays when a game starts, one when the last try is lost and one when a round is finished
+(sections 12 and 13); a game ended with keypad code $03 has no tune.
 
 ---
 
 ## 12. Art direction
 
-**Style.** Character graphics for the playfield in four colours a row, from two character sets (the first display interrupt
+**Style.** The playfield is character graphics. The slots and the nine moving rows show four colours a row, the background
+included; the options line shows two brightnesses of one hue, the strip and the clock's line one colour on the background, and
+the scores' line one colour for each player. The characters come from two sets (the first display interrupt
 selects the set at $2000 for the slots and the river, the seventh the set at $1C00 for the road and the text), with the
 colours rewritten down the screen by a chain of thirteen display interrupts. The frog, the second frog, the snakes and the
 bonus picture are player graphics at single-line resolution. The frog, the vehicles, the logs and the turtles are drawn as
 seen from above; the crocodile and the head in the slots are drawn from the side.
 
-**Bands.** The chain cuts the screen into bands, each with its own colours read from bytes of its own (in the range
-from `D_0501` to `gPlayfield3Colour_0525`). Nine bands also take their own horizontal scroll, one for each moving row. Three
+**Bands.** The chain cuts the screen into bands and gives each band colours from bytes of its own (in the range from `D_0501`
+to `gPlayfield3Colour_0525`). River row 4 sets one colour only and shares the other two with river row 3. Nine bands also take their own horizontal scroll, one for each moving row. Three
 sets of colours follow the round: the two turtle rows take theirs from `D_04F1` and `D_04F6`, and the middle strip from
 `gPlayfield3Colour_04FB`, so the turtles and the strip change colour from round to round. The river's background value is $82 and the road's is $00.
 
@@ -612,8 +644,8 @@ the text; the letters and digits are borrowed from the console.
 
 ## 13. Audio
 
-The game has three tunes for two voices and six effects on a third channel. Nothing plays during ordinary play except the
-effects.
+The game has three tunes for two voices and six effects on a third channel. Tune 0 plays over the first 7.5 s of a game;
+after it, ordinary play has no music, only the effects.
 
 **Tunes.** Each tune is for two pure-tone voices on POKEY channels 1 and 2. `func_A3CF` starts one by its index (0, 2 or
 4): it stores the addresses of the tune's two lists of notes in `gPointer_E0` and `gPointer_E2` and sets a length factor, 5, 2
@@ -629,7 +661,7 @@ tune and silences channels 1 to 3 until the next one starts.
 | 2 | The last try is lost (`func_A22D`) | 19, 16; four notes of channel 1 held without the fade | 256 frames, about 4.3 s | Silence |
 | 4 | The fifth slot is filled | 24, 29 | 384 frames, about 6.4 s | Silence, and the five slots are drawn empty. No hop is taken and the clock stands still while it sounds |
 
-The lengths are each tune's channel-1 notes summed after scaling, in frames at 59.92 a second.
+The note counts include rests: 2 and 1 in tune 0, 2 and 1 in tune 2, 1 on channel 1 in tune 4. The lengths are each tune's channel-1 notes summed after scaling, in frames at 59.92 a second.
 
 **Effects.** The per-frame handler plays them on channel 4. An effect that starts cuts off a hop's chirp, and a hop does
 not start its chirp over the clock's warning or the pick-up sound.
@@ -637,11 +669,11 @@ not start its chirp over the clock's warning or the pick-up sound.
 | Effect | Starts | What it is |
 |---|---|---|
 | Hop | A hop begins | A pure tone whose pitch value falls from 25 to 5 in steps of 3, with two steps back up; Derived: 11 frames |
-| Slot | The frog fills a slot | Two one-frame bursts, two frames apart, with control value $8A |
+| Slot | The frog fills a slot | Two one-frame bursts with two silent frames between them, control value $8A |
 | Clock warning | 20 steps left on the clock | A pure tone stepping through pitch values 180, 200 and 220, three times over; Derived: 9 steps of 6 frames, 54 frames |
-| Pick-up | The frog touches the second frog | Five runs of falling pitch values, each run starting lower than the last, from 131 down to 29; Derived: 13 steps of 5 frames, 65 frames |
+| Pick-up | The frog touches the second frog | Four runs of three falling pitch values, each run starting lower than the last, from 131, 111, 91 and 71, then a single 29; Derived: 13 steps of 5 frames, 65 frames |
 | Lost in the water | The splash sequence starts | A swell and a fade with POKEY's control bits $80: the volume rises at pitch value 8, then falls with the pitch value, which goes from 10 to 1 |
-| Lost otherwise | The growing-shape sequence starts | A swell and a fade with control bits $20 and a rising pitch value |
+| Lost otherwise | The growing-shape sequence starts | A swell and a fade with control bits $20: the volume rises at pitch value 70, then falls while the pitch value goes from 17 up to 35 |
 
 ---
 
@@ -674,18 +706,21 @@ about bytes the cartridge carries without using.
 | JOYSTICK, KEYPAD | JOYSTICK needs the stick held and a fresh press of the fire button for each hop. KEYPAD takes one code for each hop and no button |
 | TIME | A bar of 15 cells of 8 steps; one step is 16 frames |
 | 1UP, 2UP | Two scores. The second is drawn in every mode, in the background's colour value while one player plays |
-| A copyright line: `@1983 PARKER BROS [credited name] [credited name]` | No code reads it, and the header gives the console no title to show |
+| A copyright line that begins `@1983 PARKER BROS` | No code reads it, and the header gives the console no title to show |
 
 The manual is not part of the cartridge, so nothing it states is compared here.
 
 ### 15.2 Content that exists but is not used
 
-- **The copyright line.** 32 bytes at the end of the large data block, just before the header, read by no traced code. Its
-  first three words read as a year and a publisher; this document does not interpret the letters after them.
+- **The copyright line.** 32 bytes at the end of the large data block, just before the header, read by no traced code. It
+  begins with a year and a publisher. Two more words follow, which read as people's names (Inferred: a credit to the game's
+  makers); this document leaves them out, because it names no person. The game shows no credit on the screen.
 - **24 bytes between two functions** (`D_B6C4`, after `func_B6AF`). No traced code reads or reaches them. Derived: they
   decode as eleven 6502 instructions, the first a jump to $FFD1, an address in the console's own ROM (Inferred: a leftover
   fragment).
 - **Three bytes** between the colour table and the display list in the large data block, read by no code.
+- **Four colour bytes.** Of the 50 colour bytes that the per-frame handler copies into RAM, four, at $0505, $050F, $0511 and
+  $051F, are read by no code.
 - **The second player's copy of the row steps.** `func_A170` copies the nine delays and the nine steps for both players
   (`D_0531`, `D_0561`). The delays are read for each player; the steps are read only from the first copy (`D_053A`), so the
   second player's nine steps are written and never read.
@@ -703,8 +738,16 @@ The manual is not part of the cartridge, so nothing it states is compared here.
   Derived: at line 221 the frog's ten lines are lines 227 to 236 of the picture, and the display list's last line is line
   228, so the frog is drawn almost wholly below the score line. The frame that refuses a hop down does nothing else for the
   frog: it skips the frog's drawing, the copy of the colours, the item's step and every test of that frame, and the frog
-  faces up when it is next drawn. With KEYPAD chosen the refused code stays in force, so this happens again every third
-  frame until another direction code comes.
+  faces up when it is next drawn. With JOYSTICK chosen the line is tested before the fire button, so it is enough to hold
+  the stick down, and it happens again every third frame while the stick is held. With KEYPAD chosen the refused code stays
+  in force, so it happens again every third frame until another direction code comes, JOYSTICK is chosen or the try ends.
+- **A start code does not clear the carried second frog.** Only a slot or a lost try clears `D_0698`, the flag that pays the
+  extra 200 points. A start code, or keypad code $03 and then a start code, gives the frog its own colour back but leaves the
+  flag. Derived, not observed: the first slot of the new game then pays 200 points more, unless a try is lost first.
+- **The options shown after a two-player game are those of the player who was in turn.** Keypad code $03 and the end of a game point
+  `gPointer_70` back at the first player's block, but `D_0699` and `D_054E` keep the values in play. Derived, not observed:
+  when the second player was in turn, the screen shows the second player's options until the next start code, and an option
+  key pressed before it stores the opposite of the second player's option as the first player's.
 - **Water is tested only at rest.** A frog in a hop is not tested against the river (section 6.7).
 - **The slot is tested at the first step.** The frog is judged when its hop into the top row begins, 12 lines before it
   would arrive, and a frog that passes is put straight back at the start.
@@ -712,15 +755,18 @@ The manual is not part of the cartridge, so nothing it states is compared here.
   leaves on the right to position 19, then the sequence plays there. Derived: at 225 the two players cover positions 225 to
   240, all to the right of the wide playfield (32 to 223); at 19 they cover 19 to 34, and the widest rows of the sequence
   reach position 33, two positions inside the playfield's left edge. A frog lost on a river row is still carried by that row
-  while the sequence plays, as in every loss there but the splash. When the row itself carried the frog off an edge, the row
+  while the sequence plays, as in every loss there but two: the splash, and a clock that runs out during a hop up or down. When the row itself carried the frog off an edge, the row
   goes on moving the sequence the same way, so the sequence comes back into the picture from the opposite edge. When the frog
   hopped off the edge against the row's direction, the row moves the sequence further away from the picture.
 - **An item's end empties its slot without looking.** When an item's time is up the game draws that slot empty, whatever
-  it holds, and the exchange of players does not clear the record of where the item is. Derived, not observed: in a
-  two-player game an item showing when the turn changes can empty a slot the other player had filled.
+  it holds. An exchange of players and a start code both redraw the five slots, so an item that shows then disappears, but
+  neither clears the record of where the item was. Derived, not observed: in a two-player game an item showing when the turn
+  changes can empty a slot the other player had filled, and in any game an item showing when the start code comes can empty a
+  slot filled within the item's 240 frames.
 - **The snake and the second frog appear by the fine scroll of the row below.** `func_B5A7` looks for a log's body at
   the left edge with the fine scroll of the next row down, where `func_B629` uses the row's own. Derived: the piece appears
-  up to 3 positions early or late.
+  up to 3 positions early or late. The snake's test for open water uses the same scroll, so the snake also turns up to 3
+  positions early or late.
 - **The unseen marker.** Some gaps of the river rows hold a marker character whose glyph is blank, placed after a log, just before a
   group of turtles or, in a row with a single piece, alone in the open water up to ten characters before it. The frog's test treats it as water; the snake's test does not.
 - **The player-mode key ends the game.** Keypad code $03 calls `func_B69C`, so switching between one and two players
@@ -729,7 +775,8 @@ The manual is not part of the cartridge, so nothing it states is compared here.
   interrupt on, and when it ends `func_A22D` takes one try away without testing the state again. Derived, not observed: a
   start code given during the sequence sets five tries, so the new game begins with four; in two-player mode the second
   player's block then holds five, so the turn changes at once and the second player plays first. Keypad code $03 given during
-  the sequence sets the tries to 0, the subtraction leaves 255, and the game goes on with 255 tries, with no end tune.
+  the sequence sets the tries to 0, the subtraction leaves 255, and the game goes on with 255 tries, with no end tune. The
+  frog is then drawn from the first input read of each try, because the per-frame drawing tests the tries, not `D_0078`.
 - **A keypad code is taken only after two frames without one.** The keypad routine ignores a code unless `D_052F` is 2 or
   more; every keypad interrupt sets `D_052F` to 0, and the per-frame handler adds 1 to it each frame.
 - **The tune is a pause.** The five slots are drawn empty when tune 4 ends, not when they fill: the round counter has already
@@ -741,15 +788,15 @@ The manual is not part of the cartridge, so nothing it states is compared here.
 - **The music and the animations run on the display interrupt.** The tunes, the tries marks and the glyph animations step
   once per pass of the interrupt chain, which the per-frame handler restarts each frame; a port that runs them from its own
   frame loop keeps their timing only at 59.92 frames a second.
-- **Colours change when the console's idle counter runs high.** Every frame outside a lost-try sequence the 50 colour bytes
-  are copied from the cartridge; while `D_0004` has its top bit set each is first combined with `D_0001`. A hop or a start
+- **Colours change when the console's idle counter runs high.** In every frame, except during a lost-try sequence and in a frame that
+  refuses a hop down, the 50 colour bytes are copied from the cartridge; while `D_0004` has its top bit set each is first combined with `D_0001`. A hop or a start
   code sets `D_0004` to a low value. The include file names the two `ATRACT` and `RTCLOK`, the console's attract counter and
   clock (Inferred: the console's screen saver). The two score colours are not among the 50 bytes. Derived, not observed: in
   one-player mode the 2UP label and number then no longer have the value of their changed background, and show.
 
-**What the design does well (Inferred).** It makes the clock part of the playfield and of the score, so the same bar
-tells the player where they start, how long they have and what a slot is worth. It tells the two kinds of loss apart with
-two sequences and two sounds. And it gives two players a fair alternation in very little code: one exchange of 15 bytes of a
+**What the design does well (Inferred).** The clock is part of the playfield and of the score: the same bar shows the player
+where the frog starts, how much time is left and what a slot is worth. Two sequences and two sounds show the player whether
+the frog was lost in the water or in another way. And two players take fair turns with very little code: one exchange of 15 bytes of a
 20-byte block at each lost try.
 
 **What a follow-up would address (Inferred).** The hop that scores without progress, the row below the start, and the item
@@ -760,18 +807,19 @@ one-player game costs time every frame for nothing.
 
 ## 16. Open questions
 
-1. Which keypad keys give the codes $09 and $19, $03, $07, $05, $1D, $0D, $17 and $13? The controls table names codes, not
-   keys, and the repository holds no map from code to key. It matters to anyone who wants to play or document the controls.
+1. Do the keys named in section 5.2 give those codes on a real controller? The codes are read from the code; the keys come
+   from general knowledge of the console, and the repository holds no map from code to key. It matters to anyone who wants to
+   play or document the controls.
 2. Is the row below the start meant? The same line number, 206, limits the hop down and the hop that scores, so the two
    rules agree with each other; whether the designers wanted a row there cannot be read from the code.
-3. Does an item really empty a filled slot after a change of turn (section 15.3)? The code allows it; only a play test of
-   a two-player game would show it.
+3. Does an item really empty a filled slot after a change of turn or a start code (section 15.3)? The code allows it; only a
+   play test would show it.
 4. What is the unseen marker for? The frog's test and the snake's test read it differently (section 15.3), and no other
    code tells it from open water.
 5. How much of the sequence of a frog lost at the edge is seen (section 15.3)? It depends on the row's drift and on how
    much of the picture's border a television shows.
-6. What do the letters after the publisher's name in the copyright line stand for, and what was the 24-byte fragment
-   (section 15.2)?
+6. Are the two words after the publisher in the copyright line a credit, and what was the 24-byte fragment (section 15.2)?
+   Nothing in the code reads either.
 7. What does the manual say about the scoring and the extras? It would be the only Stated source for them, and it is not
    part of the cartridge.
 8. Can a player give a keypad code inside the lost-try sequence, and does the game then go on with four or with 255 tries
